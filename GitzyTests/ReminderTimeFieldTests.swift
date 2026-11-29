@@ -27,8 +27,26 @@ struct ReminderTimeFieldTests {
         #expect(ReminderTimeText.parse("0:05") == hm(0, 5))
     }
 
+    @Test func aSpaceOrNoSeparatorWorksToo() {
+        #expect(ReminderTimeText.parse("7 32") == hm(7, 32))
+        #expect(ReminderTimeText.parse("7 32 pm") == hm(19, 32))
+        #expect(ReminderTimeText.parse("7 32pm") == hm(19, 32))
+        #expect(ReminderTimeText.parse("732") == hm(7, 32))
+        #expect(ReminderTimeText.parse("732pm") == hm(19, 32))
+        #expect(ReminderTimeText.parse("19 32") == hm(19, 32))
+        #expect(ReminderTimeText.parse("1932") == hm(19, 32))
+        #expect(ReminderTimeText.parse("0005") == hm(0, 5))
+    }
+
+    @Test func everyMinuteOfTheDayCanBeTyped() {
+        for minutes in 0..<(24 * 60) {
+            let hour = minutes / 60, minute = minutes % 60
+            #expect(ReminderTimeText.parse("\(hour) \(String(format: "%02d", minute))") == minutes * 60)
+        }
+    }
+
     @Test func nonsenseIsRefused() {
-        for text in ["", "abc", "25:00", "7:60", "13 pm", "0 pm", "7:5", "7:50:10", ":30", "7::30", "-1"] {
+        for text in ["", "abc", "25:00", "7:60", "13 pm", "0 pm", "7:5", "7:50:10", ":30", "7::30", "-1", "7 5", "760", "2500", "12345", "7 32 10"] {
             #expect(ReminderTimeText.parse(text) == nil, "\(text)")
         }
     }

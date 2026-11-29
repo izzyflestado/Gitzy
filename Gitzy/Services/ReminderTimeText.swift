@@ -11,14 +11,25 @@ nonisolated enum ReminderTimeText {
     }
 
     /// The seconds since midnight for what the person typed, or nil when it is not a time.
-    /// Accepts "7:50 PM", "7:50pm", "7pm", "7.50 pm", "19:50" and "19". Without AM or PM the hour is on a 24 hour clock.
+    /// Accepts any minute, written as "7:32 PM", "7:32pm", "7 32 pm", "732pm", "7.32 pm", "7pm", "19:32", "19 32", "1932"
+    /// or "19". Without AM or PM the hour is on a 24 hour clock.
     static func parse(_ text: String) -> Int? {
-        var rest = text.lowercased().filter { !$0.isWhitespace }
+        // A space between the hour and the minute ("7 32") works like a colon. Other spaces are ignored.
+        let words = text.lowercased().split(whereSeparator: \.isWhitespace)
+        var rest = ""
+        for word in words {
+            if let last = rest.last, last.isNumber, word.first?.isNumber == true { rest.append(":") }
+            rest += word
+        }
         var meridiem: Bool?   // true = PM, false = AM
         for (suffix, isPM) in [("pm", true), ("p", true), ("am", false), ("a", false)] where rest.hasSuffix(suffix) {
             rest.removeLast(suffix.count)
             meridiem = isPM
             break
+        }
+        // Only digits, like "732" or "1950": the last two are the minute.
+        if rest.count >= 3, rest.count <= 4, rest.allSatisfy(\.isNumber) {
+            rest.insert(":", at: rest.index(rest.endIndex, offsetBy: -2))
         }
         let parts = rest.split(omittingEmptySubsequences: false, whereSeparator: { $0 == ":" || $0 == "." })
         guard (1...2).contains(parts.count), let hour = Int(parts[0]), parts[0].count <= 2 else { return nil }

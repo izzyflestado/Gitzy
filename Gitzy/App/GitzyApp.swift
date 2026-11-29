@@ -9,3 +9,4 @@ struct GitzyApp: App {
         Settings { EmptyView() }
     }
 }
+
