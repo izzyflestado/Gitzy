@@ -10,28 +10,28 @@ import SwiftUI
 struct TimeOfDayPicker: View {
     @Binding var secondsIntoDay: Int
     @State private var isEditing = false
+    @State private var isHovering = false
+
+    /// The gap between the time and the edge of the box, on each side.
+    private let gap: CGFloat = 8
 
     var body: some View {
-        // The picker never draws its own box (it sits tight against the text). This one has room on both sides,
-        // and shows only while editing, so at rest the time reads like the values of the other rows.
+        // The picker never draws its own box (it sits tight against the text). Instead it gets the same soft box as
+        // the menus in Settings ("30 min"), shown while the pointer is over it and while it is being edited.
         NativeTimePicker(secondsIntoDay: $secondsIntoDay, isEditing: $isEditing)
             .fixedSize()
             .background {
-                if isEditing {
-                    // Drawn outward from the text, so the time does not move when editing starts.
+                if isEditing || isHovering {
+                    // Drawn outward from the text, so the time does not move. The picker already leaves about
+                    // 3 points before the hour and none after AM/PM, so the left side reaches out 3 points less.
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(Color.primary.opacity(0.06))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .strokeBorder(Color.primary.opacity(0.18), lineWidth: 1)
-                        )
-                        // The picker already leaves about 3 points before the hour and none after AM/PM,
-                        // so the box reaches out less on the left to end up with the same gap on both sides.
-                        .padding(.leading, -3)
-                        .padding(.trailing, -6)
-                        .padding(.vertical, -2)
+                        .fill(Color.primary.opacity(isEditing ? 0.12 : 0.08))
+                        .padding(.leading, -(gap - 3))
+                        .padding(.trailing, -gap)
+                        // The picker is already a little taller than its text, so the box keeps its height.
                 }
             }
+            .onHover { isHovering = $0 }
     }
 
     /// Today at `seconds` since midnight. The picker needs a whole date, but only its hour and minute are used.
