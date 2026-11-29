@@ -31,11 +31,6 @@ struct RemindersSettingsSection: View {
                         Text("\(minutes) min").tag(minutes)
                     }
                 }
-                Picker("Most per day", selection: binding(\.maxReminders)) {
-                    ForEach(Array(ReminderConfig.maxRemindersRange), id: \.self) { count in
-                        Text("\(count)").tag(count)
-                    }
-                }
                 DatePicker("First reminder until learned", selection: timeBinding(\.fallbackSecondsIntoDay), displayedComponents: .hourAndMinute)
                 DatePicker("Never earlier than", selection: timeBinding(\.earliestSecondsIntoDay), displayedComponents: .hourAndMinute)
                 Toggle("Play a sound", isOn: binding(\.playsSound))

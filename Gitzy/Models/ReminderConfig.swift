@@ -10,8 +10,6 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     var earliestSecondsIntoDay = 9 * 3600
     /// Minutes between one reminder and the next, while today's square is still empty.
     var followUpMinutes = 60
-    /// The most reminders sent in one day.
-    var maxReminders = 3
     /// Play a sound with each reminder.
     var playsSound = true
 
@@ -19,7 +17,6 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     /// Last commit at 10 PM yesterday means a reminder at 9:30 PM today.
     static let leadMinutes = 30
     static let followUpOptions = [30, 45, 60, 90, 120]
-    static let maxRemindersRange = 1...5
 
     /// The last moment a reminder may come (11:55 PM). After it there is no time left to act on one.
     static let latestSecondsIntoDay = 23 * 3600 + 55 * 60
@@ -29,7 +26,6 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     func sanitized() -> ReminderConfig {
         var fixed = self
         if !Self.followUpOptions.contains(fixed.followUpMinutes) { fixed.followUpMinutes = ReminderConfig().followUpMinutes }
-        fixed.maxReminders = min(max(fixed.maxReminders, Self.maxRemindersRange.lowerBound), Self.maxRemindersRange.upperBound)
         fixed.fallbackSecondsIntoDay = Self.clampedTime(fixed.fallbackSecondsIntoDay)
         fixed.earliestSecondsIntoDay = Self.clampedTime(fixed.earliestSecondsIntoDay)
         return fixed

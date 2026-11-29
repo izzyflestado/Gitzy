@@ -40,13 +40,15 @@ struct ReminderPlanTests {
         #expect(plan(usual: 23 * 3600 + 50 * 60).times == [at(23, 20)])
     }
 
-    @Test func followUpsStopAtTheMaximum() {
-        #expect(plan(usual: 18 * 3600) { $0.maxReminders = 2 }.times == [at(17, 30), at(18, 30)])
-        #expect(plan(usual: 18 * 3600) { $0.maxReminders = 1 }.times == [at(17, 30)])
+    @Test func remindersContinueUntilTheDayIsNearlyOver() {
+        let result = plan(usual: 18 * 3600)
+        #expect(result.times == [at(17, 30), at(18, 30), at(19, 30), at(20, 30), at(21, 30), at(22, 30), at(23, 30)])
     }
 
     @Test func followUpSpacingIsConfigurable() {
-        #expect(plan(usual: 18 * 3600) { $0.followUpMinutes = 30 }.times == [at(17, 30), at(18), at(18, 30)])
+        let result = plan(usual: 18 * 3600) { $0.followUpMinutes = 30 }
+        #expect(Array(result.times.prefix(3)) == [at(17, 30), at(18), at(18, 30)])
+        #expect(result.times.last == at(23, 30))
     }
 
     @Test func nothingIsDueBeforeTheFirstReminder() {

@@ -4,7 +4,8 @@ import Foundation
 ///
 /// The first reminder comes `ReminderConfig.leadMinutes` before the usual time of the last contribution. When that is not known yet,
 /// it comes at the fallback time. It never comes before the earliest time of day. More reminders follow every
-/// `followUpMinutes` until `maxReminders` is reached or the day is nearly over.
+/// `followUpMinutes` until the day is nearly over (the plan does not know when the square gets lit. The scheduler stops
+/// the reminders at that moment).
 nonisolated struct ReminderPlan: Equatable, Sendable {
     /// The moments of today's reminders, in order. The last one is the "last chance" one.
     let times: [Date]
@@ -22,8 +23,7 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
         let earliest = min(config.earliestSecondsIntoDay, latest)
         var seconds = min(max(first, earliest), latest)
         var times: [Date] = []
-        let limit = max(config.maxReminders, 1)
-        while times.count < limit, seconds <= latest {
+        while seconds <= latest {
             if let time = moment(secondsIntoDay: seconds, on: day, calendar: calendar) { times.append(time) }
             seconds += max(config.followUpMinutes, 1) * 60
         }

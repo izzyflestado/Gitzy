@@ -10,7 +10,6 @@ struct ReminderConfigTests {
         #expect(config.fallbackSecondsIntoDay == 20 * 3600)
         #expect(config.earliestSecondsIntoDay == 9 * 3600)
         #expect(config.followUpMinutes == 60)
-        #expect(config.maxReminders == 3)
         #expect(config.playsSound)
         #expect(config.sanitized() == config)
     }
@@ -18,12 +17,10 @@ struct ReminderConfigTests {
     @Test func outOfRangeValuesAreBroughtBack() {
         var config = ReminderConfig()
         config.followUpMinutes = 1
-        config.maxReminders = 40
         config.fallbackSecondsIntoDay = 99 * 3600
         config.earliestSecondsIntoDay = -5
         let fixed = config.sanitized()
         #expect(fixed.followUpMinutes == 60)
-        #expect(fixed.maxReminders == 5)
         #expect(fixed.fallbackSecondsIntoDay == 23 * 3600 + 59 * 60)
         #expect(fixed.earliestSecondsIntoDay == 0)
     }
@@ -37,7 +34,6 @@ struct ReminderConfigTests {
     @Test func theChoicesSurviveSavingAndLoading() throws {
         var config = ReminderConfig()
         config.isEnabled = true
-        config.maxReminders = 4
         let data = try JSONEncoder().encode(config)
         #expect(try JSONDecoder().decode(ReminderConfig.self, from: data) == config)
     }
