@@ -10,10 +10,9 @@ struct RemindersSettingsSection: View {
     /// How many test reminders were sent. Each press shows the next kind of message.
     @State private var testCount = 0
     @State private var testLabel: String?
-    /// What the time field shows and edits. The field owns this value while it is being edited, and settings are only
-    /// written when it changes. (Building it fresh from settings on every redraw made the field start over each time,
-    /// so it never left edit mode.)
-    @State private var setTime = Date()
+    /// What the time field shows while it is being typed in. It is only read when Enter is pressed or the field is left.
+    @State private var timeText = ""
+    @FocusState private var timeFieldFocused: Bool
 
     private var config: ReminderConfig { settings.reminderConfig }
 
@@ -36,14 +35,21 @@ struct RemindersSettingsSection: View {
                     }
                 }
                 if config.mode != .behavior {
-                    DatePicker("Reminder time", selection: $setTime, displayedComponents: .hourAndMinute)
-                        .onAppear { setTime = Self.date(fromSeconds: config.setTimeSecondsIntoDay) }
-                        .onChange(of: setTime) { _, newValue in
-                            let seconds = Self.seconds(from: newValue)
-                            if seconds != config.setTimeSecondsIntoDay {
-                                settings.updateReminders { $0.setTimeSecondsIntoDay = seconds }
+                    LabeledContent("Reminder time") {
+                        TextField("7:50 PM", text: $timeText)
+                            .textFieldStyle(.roundedBorder)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 100)
+                            .focused($timeFieldFocused)
+                            .onSubmit {
+                                commitTime()
+                                timeFieldFocused = false
                             }
-                        }
+                            .onChange(of: timeFieldFocused) { _, isFocused in
+                                if !isFocused { commitTime() }
+                            }
+                            .onAppear { timeText = ReminderTimeText.format(secondsIntoDay: config.setTimeSecondsIntoDay) }
+                    }
                 }
                 Picker("Remind me again every", selection: binding(\.followUpMinutes)) {
                     ForEach(ReminderConfig.followUpOptions, id: \.self) { minutes in
@@ -84,18 +90,15 @@ struct RemindersSettingsSection: View {
         )
     }
 
-    /// Today at `seconds` since midnight, for the DatePicker (which needs a Date). The exact minute is kept.
-    static func date(fromSeconds seconds: Int, now: Date = Date(), calendar: Calendar = .current) -> Date {
-        calendar.date(bySettingHour: seconds / 3600, minute: seconds % 3600 / 60, second: 0, of: now) ?? now
-    }
-
-    /// Seconds since midnight of the hour and minute in `date`.
-    static func seconds(from date: Date, calendar: Calendar = .current) -> Int {
-        let parts = calendar.dateComponents([.hour, .minute], from: date)
-        return (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60
-    }
-
     // MARK: Actions
+
+    /// Saves what was typed when it is a time. Otherwise the field goes back to the saved time.
+    private func commitTime() {
+        if let seconds = ReminderTimeText.parse(timeText) {
+            settings.updateReminders { $0.setTimeSecondsIntoDay = seconds }
+        }
+        timeText = ReminderTimeText.format(secondsIntoDay: config.setTimeSecondsIntoDay)
+    }
 
     /// Each press sends the next kind of message: first, follow-up and last chance, each once with nothing pushed and
     /// once with unpushed commits. With no streak yet, a sample 7-day streak is used so the streak messages show too.
