@@ -20,7 +20,7 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
         // A learned usual time gets the lead taken off. The fallback time is already the time of the first reminder.
         let first = usualSecondsIntoDay.map { $0 - ReminderConfig.leadMinutes * 60 } ?? ReminderConfig.fallbackSecondsIntoDay
         let latest = ReminderConfig.latestSecondsIntoDay
-        let earliest = min(config.earliestSecondsIntoDay, latest)
+        let earliest = ReminderConfig.earliestSecondsIntoDay
         var seconds = min(max(first, earliest), latest)
         var times: [Date] = []
         while seconds <= latest {

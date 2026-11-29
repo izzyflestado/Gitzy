@@ -31,7 +31,6 @@ struct RemindersSettingsSection: View {
                         Text("\(minutes) min").tag(minutes)
                     }
                 }
-                DatePicker("Never earlier than", selection: timeBinding(\.earliestSecondsIntoDay), displayedComponents: .hourAndMinute)
                 Toggle("Play a sound", isOn: binding(\.playsSound))
                 HStack {
                     Button("Send a test reminder") { sendTest() }
@@ -69,21 +68,6 @@ struct RemindersSettingsSection: View {
         Binding(
             get: { config[keyPath: keyPath] },
             set: { value in settings.updateReminders { $0[keyPath: keyPath] = value } }
-        )
-    }
-
-    /// A time of day stored as seconds since midnight, shown by a DatePicker (which needs a Date, today's date is used).
-    private func timeBinding(_ keyPath: WritableKeyPath<ReminderConfig, Int>) -> Binding<Date> {
-        Binding(
-            get: {
-                let seconds = config[keyPath: keyPath]
-                return Calendar.current.date(bySettingHour: seconds / 3600, minute: seconds % 3600 / 60, second: 0, of: Date()) ?? Date()
-            },
-            set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-                let seconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60
-                settings.updateReminders { $0[keyPath: keyPath] = seconds }
-            }
         )
     }
 

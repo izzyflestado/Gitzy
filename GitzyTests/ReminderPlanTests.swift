@@ -31,7 +31,7 @@ struct ReminderPlanTests {
 
     @Test func noReminderBeforeTheEarliestTime() {
         // Someone who usually commits at 7 AM is not woken at 6:30.
-        #expect(plan(usual: 7 * 3600).times.first == at(9))
+        #expect(plan(usual: 7 * 3600).times.first == at(10))
     }
 
     @Test func aLateNightUsualTimeStillRemindsBeforeTheDayEnds() {

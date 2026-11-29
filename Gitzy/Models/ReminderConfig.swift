@@ -4,8 +4,6 @@ import Foundation
 nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     /// Streak reminders on or off.
     var isEnabled = false
-    /// No reminder comes before this time of day, however early you usually commit. 9 AM.
-    var earliestSecondsIntoDay = 9 * 3600
     /// Minutes between one reminder and the next, while today's square is still empty.
     var followUpMinutes = 60
     /// Play a sound with each reminder.
@@ -16,6 +14,8 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     static let leadMinutes = 30
     /// While Gitzy has not learned your time yet, the first reminder comes at noon.
     static let fallbackSecondsIntoDay = 12 * 3600
+    /// No reminder comes before 10 AM, however early you usually commit.
+    static let earliestSecondsIntoDay = 10 * 3600
     static let followUpOptions = [30, 45, 60, 90, 120]
 
     /// The last moment a reminder may come (11:55 PM). After it there is no time left to act on one.
@@ -26,12 +26,6 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     func sanitized() -> ReminderConfig {
         var fixed = self
         if !Self.followUpOptions.contains(fixed.followUpMinutes) { fixed.followUpMinutes = ReminderConfig().followUpMinutes }
-        fixed.earliestSecondsIntoDay = Self.clampedTime(fixed.earliestSecondsIntoDay)
         return fixed
-    }
-
-    /// A time of day inside 00:00 to 23:59. The exact minute is kept.
-    private static func clampedTime(_ seconds: Int) -> Int {
-        min(max(seconds, 0), 23 * 3600 + 59 * 60)
     }
 }
