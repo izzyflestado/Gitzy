@@ -108,7 +108,7 @@ They work in every app. Change them in Settings.
 12. [x] Docs: describe the streak reminders, the privacy side and how to add a custom sound
 13. [x] Fix: every reminder shows a banner again (not just the sound), and the test button steps through all kinds of messages
 14. [x] Fix: reminder times keep the exact minute you type (6:10 no longer becomes 6:00)
-15. [ ] Fix: the fallback time is when the first reminder comes (6:10 means 6:10, not 5:40)
+15. [x] Fix: the fallback time is when the first reminder comes (6:10 means 6:10, not 5:40)
 
 ## Limitations
 
