@@ -18,6 +18,14 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     static let earliestSecondsIntoDay = 10 * 3600
     static let followUpOptions = [30, 45, 60, 90, 120]
 
+    /// "30 min", "1 hr", "1 hr 30 min", "2 hr".
+    static func followUpLabel(_ minutes: Int) -> String {
+        guard minutes >= 60 else { return "\(minutes) min" }
+        let hours = minutes / 60
+        let rest = minutes % 60
+        return rest == 0 ? "\(hours) hr" : "\(hours) hr \(rest) min"
+    }
+
     /// The last moment a reminder may come (11:55 PM). After it there is no time left to act on one.
     static let latestSecondsIntoDay = 23 * 3600 + 55 * 60
 

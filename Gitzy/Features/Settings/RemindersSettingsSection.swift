@@ -28,7 +28,7 @@ struct RemindersSettingsSection: View {
                 }
                 Picker("Remind me again every", selection: binding(\.followUpMinutes)) {
                     ForEach(ReminderConfig.followUpOptions, id: \.self) { minutes in
-                        Text("\(minutes) min").tag(minutes)
+                        Text(ReminderConfig.followUpLabel(minutes)).tag(minutes)
                     }
                 }
                 Toggle("Play a sound", isOn: binding(\.playsSound))

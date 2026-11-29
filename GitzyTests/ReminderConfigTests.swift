@@ -14,6 +14,10 @@ struct ReminderConfigTests {
         #expect(config.sanitized() == config)
     }
 
+    @Test func repeatTimesReadAsHours() {
+        #expect(ReminderConfig.followUpOptions.map(ReminderConfig.followUpLabel) == ["30 min", "45 min", "1 hr", "1 hr 30 min", "2 hr"])
+    }
+
     @Test func outOfRangeValuesAreBroughtBack() {
         var config = ReminderConfig()
         config.followUpMinutes = 1
