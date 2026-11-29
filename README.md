@@ -122,6 +122,7 @@ They work in every app. Change them in Settings.
 26. [x] Fix: the reminder time accepts any minute typed as "7 32", "732" or "7:32"
 27. [x] Fix: the reminder time row no longer shows a stray "7:50 PM" next to the box
 28. [x] Fix: changing the reminder settings no longer skips reminders (the last sent time is kept, not a count)
+29. [ ] Settings: the reminder time shows as plain text like the other rows, not a box
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
