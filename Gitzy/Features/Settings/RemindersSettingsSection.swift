@@ -36,7 +36,8 @@ struct RemindersSettingsSection: View {
                 }
                 if config.mode != .behavior {
                     LabeledContent("Reminder time") {
-                        TextField("7:50 PM", text: $timeText)
+                        TextField("Reminder time", text: $timeText, prompt: Text("7:45 PM"))
+                            .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 100)
