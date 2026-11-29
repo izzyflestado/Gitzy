@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBar: MenuBarController?
     private var settingsWindow: SettingsWindowController?
     private var shortcuts: ShortcutController?
+    private var notifications: NotificationService?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
@@ -15,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settings = AppSettings()
         let projects = ProjectStore(settings: settings)
         let contributions = ContributionStore(settings: settings)
+        notifications = NotificationService()
         let widget = BranchWidgetController(settings: settings, projects: projects)
         self.settings = settings
         self.projects = projects
