@@ -86,7 +86,7 @@ They work in every app. Change them in Settings.
 6. [x] Notifications: random Duolingo-style streak messages that get more urgent, and know about your streak and unpushed commits
 7. [x] Notifications: learn when you usually make your last contribution of the day
 8. [x] Notifications: plan the day's reminders (a bit before your usual time, then more urgent ones, none after the square is lit)
-9. [ ] Notifications: send the reminders on time, check GitHub again right before sending, and stop once today's square is lit
+9. [x] Notifications: send the reminders on time, check GitHub again right before sending, and stop once today's square is lit
 
 ## Limitations
 
