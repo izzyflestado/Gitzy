@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The streak reminders part of Settings: on or off, how early the first reminder comes, the fallback time, the
-/// follow-ups, the sound, and a button that sends a test reminder.
+/// The streak reminders part of Settings: on or off, how often reminders repeat, the sound, and a button that sends a
+/// test reminder.
 struct RemindersSettingsSection: View {
     let settings: AppSettings
     let notifications: NotificationService
@@ -14,7 +14,7 @@ struct RemindersSettingsSection: View {
     private var config: ReminderConfig { settings.reminderConfig }
 
     var body: some View {
-        Section {
+        Section("Streak reminders") {
             Toggle("Streak reminders", isOn: enabledBinding)
             if config.isEnabled {
                 if notifications.permission == .denied {
@@ -26,7 +26,7 @@ struct RemindersSettingsSection: View {
                         Button("Open System Settings") { openNotificationSettings() }
                     }
                 }
-                Picker("Then every", selection: binding(\.followUpMinutes)) {
+                Picker("Remind me again every", selection: binding(\.followUpMinutes)) {
                     ForEach(ReminderConfig.followUpOptions, id: \.self) { minutes in
                         Text("\(minutes) min").tag(minutes)
                     }
@@ -41,12 +41,6 @@ struct RemindersSettingsSection: View {
                     }
                 }
             }
-        } header: {
-            Text("Streak reminders")
-        } footer: {
-            Text("Gitzy learns when you usually make your last commit of the day from the commits on this Mac, and reminds you a little before that time if today's square on your graph is still empty. It stops as soon as the square is lit. Reminders only come while Gitzy is running.")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
         }
         .task { await notifications.refreshPermission() }
     }
