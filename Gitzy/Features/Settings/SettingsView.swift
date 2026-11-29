@@ -29,6 +29,7 @@ struct SettingsView: View {
                 Form {
                     WidgetAppRulesSection(monitor: widget.appVisibility)
                     RemindersSettingsSection(settings: settings, notifications: notifications, contributions: contributions)
+                    LaunchAtLoginSection()
                     WindowsSettingsSection(settings: settings)
                     ShortcutsSettingsSection(controller: shortcuts, settings: settings)
                     // Coming next: Projects (terminal app, code editor, default sort, forget all), General, Widget, About.
