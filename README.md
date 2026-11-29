@@ -107,6 +107,7 @@ They work in every app. Change them in Settings.
 11. [x] Settings: launch Gitzy at login, so reminders work without opening it
 12. [x] Docs: describe the streak reminders, the privacy side and how to add a custom sound
 13. [x] Fix: every reminder shows a banner again (not just the sound), and the test button steps through all kinds of messages
+14. [ ] Fix: reminder times keep the exact minute you type (6:10 no longer becomes 6:00)
 
 ## Limitations
 
