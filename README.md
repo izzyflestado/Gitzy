@@ -82,6 +82,7 @@ They work in every app. Change them in Settings.
 2. [ ] Add notifications
 3. [x] Add tab keybinds: after ⌥⇧Return opens the menu, press L, ; or ' to switch tabs
 4. [x] Add a shortcut (⌥⇧Tab) that opens your GitHub profile in the browser
+5. [ ] Notifications: ask for permission and send a macOS notification with a sound
 
 ## Limitations
 
