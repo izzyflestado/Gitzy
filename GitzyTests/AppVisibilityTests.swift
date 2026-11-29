@@ -211,7 +211,7 @@ nonisolated struct AppVisibilityTests {
             entry(id: 3, pid: 200, x: 300, y: 100, width: 400, height: 400),               // Gitzy itself: left out
             entry(id: 4, pid: 101, x: 10, y: 100, width: 50, height: 50),                  // too small
             entry(id: 5, pid: 102, x: 2000, y: 33, width: 700, height: 500),               // on another display
-            entry(id: 6, pid: 103, x: 1200, y: 33, width: 600, height: 500, alpha: 0.95),  // half off the display
+            entry(id: 6, pid: 103, alpha: 0.95, x: 1200, y: 33, width: 600, height: 500),  // half off the display
         ]
         let reading = WindowSnapshot.samples(from: list, display: display, ownPID: 200, appID: { "app\($0)" })
         #expect(reading == .windows([
