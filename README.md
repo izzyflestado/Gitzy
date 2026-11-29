@@ -133,7 +133,7 @@ They work in every app. Change them in Settings.
 37. [x] Settings: the reminder time is an hour menu and a minute menu, the same native menus as the other rows
 38. [x] Settings: the hour and minute menus open a short scrolling list (2 above and 2 below the current one)
 39. [x] Settings: the reminder time is typed with the keyboard again (no menus, no scrolling list)
-40. [ ] Settings: the reminder time highlights on hover like the other rows
+40. [x] Settings: the reminder time highlights on hover like the other rows
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
