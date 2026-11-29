@@ -125,7 +125,7 @@ They work in every app. Change them in Settings.
 29. [x] Settings: the reminder time shows as plain text like the other rows, not a box
 30. [x] Settings: the reminder time is the Apple time picker again, and Enter or clicking away finishes editing
 31. [x] Settings: the reminder time has no box around it until you click it, like the other rows
-32. [ ] Settings: the reminder time has no stepper (the up and down arrows)
+32. [x] Settings: the reminder time has no stepper (the up and down arrows)
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
