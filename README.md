@@ -127,7 +127,7 @@ They work in every app. Change them in Settings.
 31. [x] Settings: the reminder time has no box around it until you click it, like the other rows
 32. [x] Settings: the reminder time has no stepper (the up and down arrows)
 33. [x] Settings: the reminder time box has room on both sides while editing
-34. [ ] Settings: the reminder time box has the same gap on the left and the right
+34. [x] Settings: the reminder time box has the same gap on the left and the right
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
