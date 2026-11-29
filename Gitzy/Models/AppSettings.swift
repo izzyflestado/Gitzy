@@ -13,6 +13,7 @@ final class AppSettings {
     private static let opacityKey = "widgetOpacity"
     private static let ideKey = "ideAppPath"
     private static let tabKeysKey = "popoverTabKeys"
+    private static let reminderKey = "reminderConfig"
     /// The keys that switch the menu's tabs (Projects, Widget, GitHub), as they come out of the box.
     static let defaultTabKeys = ["l", ";", "'"]
 
@@ -39,6 +40,10 @@ final class AppSettings {
     private(set) var tabKeys = AppSettings.defaultTabKeys
     /// Colour of the widget's text. Nil means the default (soft white).
     private(set) var widgetTextColor: RGBAColor?
+    /// The streak reminder choices. Off until the person turns it on.
+    private(set) var reminderConfig = ReminderConfig()
+    /// Called after any change to `reminderConfig`, so the reminders can plan again.
+    @ObservationIgnored var onReminderConfigChange: (() -> Void)?
 
     init() {
         terminalAppPath = UserDefaults.standard.string(forKey: Self.terminalKey)
@@ -63,6 +68,10 @@ final class AppSettings {
            Set(saved).count == saved.count {
             tabKeys = saved
         }
+        if let data = UserDefaults.standard.data(forKey: Self.reminderKey),
+           let saved = try? JSONDecoder().decode(ReminderConfig.self, from: data) {
+            reminderConfig = saved.sanitized()
+        }
         widgetBackground = UserDefaults.standard.string(forKey: Self.backgroundKey).flatMap { RGBAColor(hex: $0) }
         widgetTextColor = UserDefaults.standard.string(forKey: Self.textColorKey).flatMap { RGBAColor(hex: $0) }
     }
@@ -77,6 +86,18 @@ final class AppSettings {
         tabKeys[index] = key
         UserDefaults.standard.set(tabKeys, forKey: Self.tabKeysKey)
         return nil
+    }
+    /// Changes the streak reminder choices. Anything out of range is brought back to an allowed value.
+    func updateReminders(_ edit: (inout ReminderConfig) -> Void) {
+        var changed = reminderConfig
+        edit(&changed)
+        changed = changed.sanitized()
+        guard changed != reminderConfig else { return }
+        reminderConfig = changed
+        if let data = try? JSONEncoder().encode(changed) {
+            UserDefaults.standard.set(data, forKey: Self.reminderKey)
+        }
+        onReminderConfigChange?()
     }
     func resetTabKeys() {
         tabKeys = Self.defaultTabKeys

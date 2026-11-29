@@ -36,6 +36,8 @@ final class ContributionStore {
     /// The same list from the commits on this Mac, for the Local choice.
     let localActivity = LocalActivityStore()
 
+    /// Called on the main actor after every successful refresh, once `snapshot` holds the new data.
+    @ObservationIgnored var onRefreshed: (() -> Void)?
     private let settings: AppSettings
     private let service = GitHubService()
     @ObservationIgnored private var timer: Timer?
@@ -163,6 +165,13 @@ final class ContributionStore {
         refreshTask = Task { await performRefresh() }
     }
 
+    /// Like `refresh()`, but returns once GitHub has answered (or failed). A refresh that was already running is waited
+    /// for first, then a new one starts, so the answer is never older than this call.
+    func refreshAndWait() async {
+        if let running = refreshTask { await running.value }
+        refresh()
+        await refreshTask?.value
+    }
     func setRefreshInterval(_ minutes: Int) {
         settings.setRefreshInterval(minutes)
         restartTimer()
@@ -204,6 +213,7 @@ final class ContributionStore {
             tokenRejected = false
             loadAvatarIfNeeded(for: result)
             activity.refresh(login: result.login)
+            onRefreshed?()
         } catch is CancellationError {
             return
         } catch let error as GitHubError {
