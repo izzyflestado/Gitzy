@@ -14,6 +14,7 @@ struct SettingsView: View {
     let contributions: ContributionStore
     let settings: AppSettings
     let shortcuts: ShortcutController
+    let notifications: NotificationService
 
     var body: some View {
         ScrollView {
@@ -27,6 +28,7 @@ struct SettingsView: View {
 
                 Form {
                     WidgetAppRulesSection(monitor: widget.appVisibility)
+                    RemindersSettingsSection(settings: settings, notifications: notifications, contributions: contributions)
                     WindowsSettingsSection(settings: settings)
                     ShortcutsSettingsSection(controller: shortcuts, settings: settings)
                     // Coming next: Projects (terminal app, code editor, default sort, forget all), General, Widget, About.

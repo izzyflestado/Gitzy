@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.widget = widget
         let shortcuts = ShortcutController(projects: projects)
         self.shortcuts = shortcuts
-        let settingsWindow = SettingsWindowController(widget: widget, projects: projects, contributions: contributions, settings: settings, shortcuts: shortcuts)
+        let settingsWindow = SettingsWindowController(widget: widget, projects: projects, contributions: contributions, settings: settings, shortcuts: shortcuts, notifications: notifications)
         self.settingsWindow = settingsWindow
         menuBar = MenuBarController(widget: widget, projects: projects, contributions: contributions, settings: settings, settingsWindow: settingsWindow)
         // The "Open Gitzy menu" shortcut opens the same window as clicking the menu bar icon.

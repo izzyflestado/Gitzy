@@ -16,15 +16,17 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let contributions: ContributionStore
     private let settings: AppSettings
     private let shortcuts: ShortcutController
+    private let notifications: NotificationService
 
     private var window: NSWindow?
 
-    init(widget: BranchWidgetController, projects: ProjectStore, contributions: ContributionStore, settings: AppSettings, shortcuts: ShortcutController) {
+    init(widget: BranchWidgetController, projects: ProjectStore, contributions: ContributionStore, settings: AppSettings, shortcuts: ShortcutController, notifications: NotificationService) {
         self.widget = widget
         self.projects = projects
         self.contributions = contributions
         self.settings = settings
         self.shortcuts = shortcuts
+        self.notifications = notifications
         super.init()
     }
 
@@ -39,7 +41,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     // MARK: Private
 
     private func makeWindow() -> NSWindow {
-        let root = SettingsView(widget: widget, projects: projects, contributions: contributions, settings: settings, shortcuts: shortcuts)
+        let root = SettingsView(widget: widget, projects: projects, contributions: contributions, settings: settings, shortcuts: shortcuts, notifications: notifications)
         let hosting = NSHostingController(rootView: root)
         hosting.sizingOptions = []   // the window keeps the size set below; SwiftUI does not resize it
 
