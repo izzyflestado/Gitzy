@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// macOS's own time picker (hour and minute, with the little up and down arrows), for a time of day stored as seconds
-/// since midnight.
+/// macOS's own time picker (hour and minute, typed or changed with the arrow keys), for a time of day stored as
+/// seconds since midnight.
 ///
 /// SwiftUI's DatePicker in a Settings form kept the picker selected (the blue minute) forever: Enter did nothing and
 /// clicking elsewhere did not let go. This wraps NSDatePicker directly so that Enter, Esc or a click anywhere else in
@@ -14,7 +14,8 @@ struct TimeOfDayPicker: NSViewRepresentable {
 
     func makeNSView(context: Context) -> FinishingDatePicker {
         let picker = FinishingDatePicker()
-        picker.datePickerStyle = .textFieldAndStepper
+        // Only the time itself, with no stepper (the up and down arrows) next to it.
+        picker.datePickerStyle = .textField
         picker.datePickerElements = .hourMinute
         picker.datePickerMode = .single
         // No box while it is not being edited, so it reads like the values of the other rows.
