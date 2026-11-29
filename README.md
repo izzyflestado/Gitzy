@@ -53,7 +53,7 @@ Grab the latest [Gitzy.dmg](https://github.com/izzyflestado/Gitzy/releases/downl
 
 **Streak reminders**
 A macOS notification (banner and Notification Center, with a sound) when today's square on your graph is still empty. Off until you turn it on in Settings, under Streak reminders.
-- The first reminder comes a bit before the time you usually make your last commit of the day. Last commit at 10 PM yesterday, reminder around 9:30 PM today. Gitzy learns that time from the commits on this Mac. Until it has seen some, it uses the time you set in Settings (8 PM)
+- The first reminder comes a bit before the time you usually make your last commit of the day. Last commit at 10 PM yesterday, reminder around 9:30 PM today. Gitzy learns that time from the commits on this Mac. Until it has seen some, the first reminder comes at the time you set in Settings (8 PM)
 - More reminders follow (every hour, up to 3 a day), and they get more urgent. The last one is the loudest
 - The messages change every time, and they mention your streak and how long is left today
 - Committed but didn't push? You get a message about that instead

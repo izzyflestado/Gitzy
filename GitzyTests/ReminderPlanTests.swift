@@ -30,8 +30,10 @@ struct ReminderPlanTests {
     }
 
     @Test func theFallbackTimeIsUsedWhenNothingIsKnown() {
-        #expect(plan(usual: nil).times.first == at(19, 30))
-        #expect(plan(usual: nil) { $0.fallbackSecondsIntoDay = 18 * 3600 }.times.first == at(17, 30))
+        // The fallback is the time of the first reminder itself, with no lead taken off.
+        #expect(plan(usual: nil).times.first == at(20))
+        #expect(plan(usual: nil) { $0.fallbackSecondsIntoDay = 18 * 3600 + 10 * 60 }.times.first == at(18, 10))
+        #expect(plan(usual: nil) { $0.leadMinutes = 60 }.times.first == at(20))
     }
 
     @Test func noReminderBeforeTheEarliestTime() {
