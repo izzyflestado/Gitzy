@@ -7,7 +7,7 @@ struct ReminderConfigTests {
         let config = ReminderConfig()
         #expect(config.isEnabled == false)
         #expect(ReminderConfig.leadMinutes == 30)
-        #expect(config.fallbackSecondsIntoDay == 20 * 3600)
+        #expect(ReminderConfig.fallbackSecondsIntoDay == 12 * 3600)
         #expect(config.earliestSecondsIntoDay == 9 * 3600)
         #expect(config.followUpMinutes == 60)
         #expect(config.playsSound)
@@ -17,18 +17,10 @@ struct ReminderConfigTests {
     @Test func outOfRangeValuesAreBroughtBack() {
         var config = ReminderConfig()
         config.followUpMinutes = 1
-        config.fallbackSecondsIntoDay = 99 * 3600
         config.earliestSecondsIntoDay = -5
         let fixed = config.sanitized()
         #expect(fixed.followUpMinutes == 60)
-        #expect(fixed.fallbackSecondsIntoDay == 23 * 3600 + 59 * 60)
         #expect(fixed.earliestSecondsIntoDay == 0)
-    }
-
-    @Test func timesKeepTheExactMinute() {
-        var config = ReminderConfig()
-        config.fallbackSecondsIntoDay = 6 * 3600 + 10 * 60
-        #expect(config.sanitized().fallbackSecondsIntoDay == 6 * 3600 + 10 * 60)
     }
 
     @Test func theChoicesSurviveSavingAndLoading() throws {

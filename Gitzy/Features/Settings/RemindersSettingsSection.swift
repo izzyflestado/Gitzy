@@ -31,7 +31,6 @@ struct RemindersSettingsSection: View {
                         Text("\(minutes) min").tag(minutes)
                     }
                 }
-                DatePicker("First reminder until learned", selection: timeBinding(\.fallbackSecondsIntoDay), displayedComponents: .hourAndMinute)
                 DatePicker("Never earlier than", selection: timeBinding(\.earliestSecondsIntoDay), displayedComponents: .hourAndMinute)
                 Toggle("Play a sound", isOn: binding(\.playsSound))
                 HStack {

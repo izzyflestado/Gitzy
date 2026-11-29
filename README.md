@@ -53,13 +53,13 @@ Grab the latest [Gitzy.dmg](https://github.com/izzyflestado/Gitzy/releases/downl
 
 **Streak reminders**
 A macOS notification (banner and Notification Center, with a sound) when today's square on your graph is still empty. Off until you turn it on in Settings, under Streak reminders.
-- The first reminder comes a bit before the time you usually make your last commit of the day. Last commit at 10 PM yesterday, reminder around 9:30 PM today. Gitzy learns that time from the commits on this Mac. Until it has seen some, the first reminder comes at the time you set in Settings (8 PM)
+- The first reminder comes a bit before the time you usually make your last commit of the day. Last commit at 10 PM yesterday, reminder around 9:30 PM today. Gitzy learns that time from the commits on this Mac. Until it has seen some, the first reminder comes at noon
 - More reminders follow every hour until the square is lit or the day ends, and they get more urgent. The last one is the loudest
 - The messages change every time, and they mention your streak and how long is left today
 - Committed but didn't push? You get a message about that instead
 - Right before each reminder Gitzy asks GitHub again. If the square is lit, nothing is sent, and the rest of the day's reminders are cancelled
 - Uses this Mac's time zone, and a reminder never comes before 9 AM
-- In Settings you can change how often they repeat, the fallback time and the sound. There is a button to send a test reminder. Each press shows the next kind of message, so you can read them all
+- In Settings you can change how often they repeat and the sound. There is a button to send a test reminder. Each press shows the next kind of message, so you can read them all
 - Reminders only come while Gitzy is running. Turn on "Open Gitzy when I log in" in Settings to keep it running
 **Custom reminder sound**
 Reminders use the default macOS notification sound. To use your own:
