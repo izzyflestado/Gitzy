@@ -24,11 +24,11 @@ struct TimeOfDayPicker: View {
                 if isEditing || isHovering {
                     // Drawn outward from the text, so the time does not move. The picker already leaves about
                     // 3 points before the hour and none after AM/PM, so the left side reaches out 3 points less.
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(Color.primary.opacity(isEditing ? 0.12 : 0.08))
                         .padding(.leading, -(gap - 3))
                         .padding(.trailing, -gap)
-                        .padding(.vertical, -3)
+                        // The picker is already a little taller than its text, so the box keeps its height.
                 }
             }
             .onHover { isHovering = $0 }
