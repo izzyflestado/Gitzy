@@ -10,6 +10,10 @@ struct RemindersSettingsSection: View {
     /// How many test reminders were sent. Each press shows the next kind of message.
     @State private var testCount = 0
     @State private var testLabel: String?
+    /// What the time field shows and edits. The field owns this value while it is being edited, and settings are only
+    /// written when it changes. (Building it fresh from settings on every redraw made the field start over each time,
+    /// so it never left edit mode.)
+    @State private var setTime = Date()
 
     private var config: ReminderConfig { settings.reminderConfig }
 
@@ -32,7 +36,14 @@ struct RemindersSettingsSection: View {
                     }
                 }
                 if config.mode != .behavior {
-                    DatePicker("Reminder time", selection: timeBinding(\.setTimeSecondsIntoDay), displayedComponents: .hourAndMinute)
+                    DatePicker("Reminder time", selection: $setTime, displayedComponents: .hourAndMinute)
+                        .onAppear { setTime = Self.date(fromSeconds: config.setTimeSecondsIntoDay) }
+                        .onChange(of: setTime) { _, newValue in
+                            let seconds = Self.seconds(from: newValue)
+                            if seconds != config.setTimeSecondsIntoDay {
+                                settings.updateReminders { $0.setTimeSecondsIntoDay = seconds }
+                            }
+                        }
                 }
                 Picker("Remind me again every", selection: binding(\.followUpMinutes)) {
                     ForEach(ReminderConfig.followUpOptions, id: \.self) { minutes in
@@ -73,20 +84,15 @@ struct RemindersSettingsSection: View {
         )
     }
 
-    /// A time of day stored as seconds since midnight, shown by a DatePicker (which needs a Date, today's date is used).
-    /// The exact minute is kept.
-    private func timeBinding(_ keyPath: WritableKeyPath<ReminderConfig, Int>) -> Binding<Date> {
-        Binding(
-            get: {
-                let seconds = config[keyPath: keyPath]
-                return Calendar.current.date(bySettingHour: seconds / 3600, minute: seconds % 3600 / 60, second: 0, of: Date()) ?? Date()
-            },
-            set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-                let seconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60
-                settings.updateReminders { $0[keyPath: keyPath] = seconds }
-            }
-        )
+    /// Today at `seconds` since midnight, for the DatePicker (which needs a Date). The exact minute is kept.
+    static func date(fromSeconds seconds: Int, now: Date = Date(), calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: seconds / 3600, minute: seconds % 3600 / 60, second: 0, of: now) ?? now
+    }
+
+    /// Seconds since midnight of the hour and minute in `date`.
+    static func seconds(from date: Date, calendar: Calendar = .current) -> Int {
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        return (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60
     }
 
     // MARK: Actions
