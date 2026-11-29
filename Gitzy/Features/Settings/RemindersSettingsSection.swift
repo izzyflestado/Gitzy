@@ -26,11 +26,6 @@ struct RemindersSettingsSection: View {
                         Button("Open System Settings") { openNotificationSettings() }
                     }
                 }
-                Picker("First reminder", selection: binding(\.leadMinutes)) {
-                    ForEach(ReminderConfig.leadOptions, id: \.self) { minutes in
-                        Text(Self.leadLabel(minutes)).tag(minutes)
-                    }
-                }
                 Picker("Then every", selection: binding(\.followUpMinutes)) {
                     ForEach(ReminderConfig.followUpOptions, id: \.self) { minutes in
                         Text("\(minutes) min").tag(minutes)
@@ -99,10 +94,6 @@ struct RemindersSettingsSection: View {
     }
 
     // MARK: Actions
-
-    static func leadLabel(_ minutes: Int) -> String {
-        minutes == 0 ? "At your usual time" : "\(minutes) min before your usual time"
-    }
 
     /// Each press sends the next kind of message: first, follow-up and last chance, each once with nothing pushed and
     /// once with unpushed commits. With no streak yet, a sample 7-day streak is used so the streak messages show too.

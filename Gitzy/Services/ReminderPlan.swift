@@ -2,7 +2,7 @@ import Foundation
 
 /// When today's reminders are due, and what to do at a given moment.
 ///
-/// The first reminder comes `leadMinutes` before the usual time of the last contribution. When that is not known yet,
+/// The first reminder comes `ReminderConfig.leadMinutes` before the usual time of the last contribution. When that is not known yet,
 /// it comes at the fallback time. It never comes before the earliest time of day. More reminders follow every
 /// `followUpMinutes` until `maxReminders` is reached or the day is nearly over.
 nonisolated struct ReminderPlan: Equatable, Sendable {
@@ -17,7 +17,7 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
         calendar: Calendar = .current
     ) -> ReminderPlan {
         // A learned usual time gets the lead taken off. The fallback time is already the time of the first reminder.
-        let first = usualSecondsIntoDay.map { $0 - config.leadMinutes * 60 } ?? config.fallbackSecondsIntoDay
+        let first = usualSecondsIntoDay.map { $0 - ReminderConfig.leadMinutes * 60 } ?? config.fallbackSecondsIntoDay
         let latest = ReminderConfig.latestSecondsIntoDay
         let earliest = min(config.earliestSecondsIntoDay, latest)
         var seconds = min(max(first, earliest), latest)

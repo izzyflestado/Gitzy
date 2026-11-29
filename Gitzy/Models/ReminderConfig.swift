@@ -4,9 +4,6 @@ import Foundation
 nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     /// Streak reminders on or off.
     var isEnabled = false
-    /// The first reminder comes this many minutes before the usual time of your last contribution.
-    /// 30 means: last commit at 10 PM yesterday, reminder at 9:30 PM today.
-    var leadMinutes = 30
     /// The time used for the usual time while Gitzy has not seen enough commits to learn it. 8 PM.
     var fallbackSecondsIntoDay = 20 * 3600
     /// No reminder comes before this time of day, however early you usually commit. 9 AM.
@@ -18,7 +15,9 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     /// Play a sound with each reminder.
     var playsSound = true
 
-    static let leadOptions = [0, 15, 30, 45, 60, 90, 120]
+    /// The first reminder comes this many minutes before the usual time of your last contribution.
+    /// Last commit at 10 PM yesterday means a reminder at 9:30 PM today.
+    static let leadMinutes = 30
     static let followUpOptions = [30, 45, 60, 90, 120]
     static let maxRemindersRange = 1...5
 
@@ -29,7 +28,6 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     /// saved value can never break the plan.
     func sanitized() -> ReminderConfig {
         var fixed = self
-        if !Self.leadOptions.contains(fixed.leadMinutes) { fixed.leadMinutes = ReminderConfig().leadMinutes }
         if !Self.followUpOptions.contains(fixed.followUpMinutes) { fixed.followUpMinutes = ReminderConfig().followUpMinutes }
         fixed.maxReminders = min(max(fixed.maxReminders, Self.maxRemindersRange.lowerBound), Self.maxRemindersRange.upperBound)
         fixed.fallbackSecondsIntoDay = Self.clampedTime(fixed.fallbackSecondsIntoDay)

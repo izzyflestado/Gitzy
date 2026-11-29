@@ -6,7 +6,7 @@ struct ReminderConfigTests {
     @Test func defaultsMatchTheDesign() {
         let config = ReminderConfig()
         #expect(config.isEnabled == false)
-        #expect(config.leadMinutes == 30)
+        #expect(ReminderConfig.leadMinutes == 30)
         #expect(config.fallbackSecondsIntoDay == 20 * 3600)
         #expect(config.earliestSecondsIntoDay == 9 * 3600)
         #expect(config.followUpMinutes == 60)
@@ -17,13 +17,11 @@ struct ReminderConfigTests {
 
     @Test func outOfRangeValuesAreBroughtBack() {
         var config = ReminderConfig()
-        config.leadMinutes = 7
         config.followUpMinutes = 1
         config.maxReminders = 40
         config.fallbackSecondsIntoDay = 99 * 3600
         config.earliestSecondsIntoDay = -5
         let fixed = config.sanitized()
-        #expect(fixed.leadMinutes == 30)
         #expect(fixed.followUpMinutes == 60)
         #expect(fixed.maxReminders == 5)
         #expect(fixed.fallbackSecondsIntoDay == 23 * 3600 + 59 * 60)
