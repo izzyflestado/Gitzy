@@ -6,7 +6,7 @@ nonisolated enum ReminderMode: String, CaseIterable, Identifiable, Codable, Send
     case setTime
     /// 30 minutes before the usual time of the last commit of the day, learned from commits on this Mac.
     case behavior
-    /// Both: whichever of the two times is earlier, so a reminder always comes by the set time.
+    /// Both: reminders at the set time and at the learned time.
     case hybrid
 
     var id: String { rawValue }
@@ -15,7 +15,7 @@ nonisolated enum ReminderMode: String, CaseIterable, Identifiable, Codable, Send
         switch self {
         case .setTime: return "Set time"
         case .behavior: return "My commit habits"
-        case .hybrid: return "Both (the earlier one)"
+        case .hybrid: return "Both"
         }
     }
 }

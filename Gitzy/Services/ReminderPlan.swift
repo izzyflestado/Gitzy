@@ -3,7 +3,7 @@ import Foundation
 /// When today's reminders are due, and what to do at a given moment.
 ///
 /// What the first reminder is based on depends on `config.mode`: a time the person set, the usual time of their
-/// last contribution (30 minutes before it, never before 10 AM, noon when it is not known yet), or the earlier of both. More reminders follow every
+/// last contribution (30 minutes before it, never before 10 AM, noon when it is not known yet), or both (one run of reminders from each time). More reminders follow every
 /// `followUpMinutes` until the day is nearly over (the plan does not know when the square gets lit. The scheduler stops
 /// the reminders at that moment).
 nonisolated struct ReminderPlan: Equatable, Sendable {
@@ -20,18 +20,27 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
         let latest = ReminderConfig.latestSecondsIntoDay
         // A learned time is 30 minutes before the usual time, and never before the earliest time of day.
         let learned = usualSecondsIntoDay.map { max($0 - ReminderConfig.leadMinutes * 60, ReminderConfig.earliestSecondsIntoDay) }
-        let first: Int
+        let step = max(config.followUpMinutes, 1) * 60
+        let starts: [Int]
         switch config.mode {
-        case .setTime: first = config.setTimeSecondsIntoDay
-        case .behavior: first = learned ?? ReminderConfig.fallbackSecondsIntoDay
-        case .hybrid: first = learned.map { min($0, config.setTimeSecondsIntoDay) } ?? config.setTimeSecondsIntoDay
+        case .setTime: starts = [config.setTimeSecondsIntoDay]
+        case .behavior: starts = [learned ?? ReminderConfig.fallbackSecondsIntoDay]
+        case .hybrid: starts = [learned, config.setTimeSecondsIntoDay].compactMap { $0 }
         }
-        var seconds = min(max(first, 0), latest)
-        var times: [Date] = []
-        while seconds <= latest {
-            if let time = moment(secondsIntoDay: seconds, on: day, calendar: calendar) { times.append(time) }
-            seconds += max(config.followUpMinutes, 1) * 60
+        // Each start time begins a run of reminders that repeats every `step`. When there are two (Both), the earlier run
+        // stops when the later one starts, so each time gets its own reminder and the repeats do not pile up.
+        let sorted = Array(Set(starts.map { min(max($0, 0), latest) })).sorted()
+        var seconds: [Int] = []
+        for (index, start) in sorted.enumerated() {
+            let end = index + 1 < sorted.count ? sorted[index + 1] : latest + 1
+            var moment = start
+            while moment < end {
+                // A repeat that would come right before the next run's own reminder is left out.
+                if index + 1 == sorted.count || end - moment >= step / 2 || moment == start { seconds.append(moment) }
+                moment += step
+            }
         }
+        let times = seconds.compactMap { Self.moment(secondsIntoDay: $0, on: day, calendar: calendar) }
         return ReminderPlan(times: times)
     }
 

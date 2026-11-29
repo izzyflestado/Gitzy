@@ -94,11 +94,28 @@ struct ReminderPlanTests {
         #expect(plan(usual: 22 * 3600) { $0.mode = .behavior; $0.setTimeSecondsIntoDay = 18 * 3600 }.times.first == at(21, 30))
     }
 
-    @Test func bothModeUsesTheEarlierTime() {
-        // Learned 9:30 PM, set 6:10 PM: the set time is earlier.
-        #expect(plan(usual: 22 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 18 * 3600 + 10 * 60 }.times.first == at(18, 10))
-        // Learned 5:30 PM, set 8 PM: the learned time is earlier.
-        #expect(plan(usual: 18 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 20 * 3600 }.times.first == at(17, 30))
+    @Test func bothModeRemindsAtTheSetTimeAndTheLearnedTime() {
+        let result = plan(usual: 22 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 18 * 3600 + 10 * 60 }
+        #expect(result.times.contains(at(18, 10)))
+        #expect(result.times.contains(at(21, 30)))
+    }
+
+    @Test func aRepeatRightBeforeTheNextRunIsLeftOut() {
+        // 21:10 is only 20 minutes before 21:30 (less than half of 60), so it is dropped.
+        let result = plan(usual: 22 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 18 * 3600 + 10 * 60 }
+        #expect(result.times == [at(18, 10), at(19, 10), at(20, 10), at(21, 30), at(22, 30), at(23, 30)])
+    }
+
+    @Test func bothModeWhenLearnedIsEarlierRemindsAtBoth() {
+        let result = plan(usual: 18 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 21 * 3600 }
+        #expect(result.times.contains(at(17, 30)))
+        #expect(result.times.contains(at(21)))
+        #expect(result.times == result.times.sorted())
+    }
+
+    @Test func bothModeWithTheSameTimeTwiceSendsOnce() {
+        let result = plan(usual: 22 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 21 * 3600 + 30 * 60 }
+        #expect(result.times == [at(21, 30), at(22, 30), at(23, 30)])
     }
 
     @Test func bothModeUsesTheSetTimeWhenNothingIsLearned() {
