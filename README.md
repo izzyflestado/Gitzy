@@ -109,7 +109,7 @@ They work in every app. Change them in Settings.
 13. [x] Fix: every reminder shows a banner again (not just the sound), and the test button steps through all kinds of messages
 14. [x] Fix: reminder times keep the exact minute you type (6:10 no longer becomes 6:00)
 15. [x] Fix: the fallback time is when the first reminder comes (6:10 means 6:10, not 5:40)
-16. [ ] Settings: remove "First reminder" (always 30 min before yesterday's last commit)
+16. [x] Settings: remove "First reminder" (always 30 min before yesterday's last commit)
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
