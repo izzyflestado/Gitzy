@@ -84,7 +84,7 @@ They work in every app. Change them in Settings.
 4. [x] Add a shortcut (⌥⇧Tab) that opens your GitHub profile in the browser
 5. [x] Notifications: ask for permission and send a macOS notification with a sound
 6. [x] Notifications: random Duolingo-style streak messages that get more urgent, and know about your streak and unpushed commits
-7. [ ] Notifications: learn when you usually make your last contribution of the day
+7. [x] Notifications: learn when you usually make your last contribution of the day
 
 ## Limitations
 
