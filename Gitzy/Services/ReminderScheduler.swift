@@ -13,10 +13,12 @@ import Foundation
 final class ReminderScheduler {
     /// Every reminder is in this group, so a new one takes the place of the one before instead of piling up.
     static let notificationID = "gitzy.streak-reminder"
-    /// Stored as the "handled" count to mean "nothing more today".
-    private static let allDone = 99
-    private static let dayKey = "reminderDay"
-    private static let handledKey = "reminderHandled"
+    /// The day today's square was seen lit. Nothing more is sent on that day.
+    private static let doneDayKey = "reminderDoneDay"
+    /// When the last reminder was sent (seconds since 1970).
+    private static let lastSentKey = "reminderLastSent"
+    /// Older versions kept a count here. It is removed on start.
+    private static let oldKeys = ["reminderDay", "reminderHandled"]
 
     private let settings: AppSettings
     private let contributions: ContributionStore
@@ -37,6 +39,7 @@ final class ReminderScheduler {
 
     /// Starts watching. Call once, after the other stores exist.
     func start() {
+        Self.oldKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         settings.onReminderConfigChange = { [weak self] in self?.evaluate() }
         contributions.onRefreshed = { [weak self] in self?.contributionsRefreshed() }
         let center = NotificationCenter.default
@@ -74,7 +77,6 @@ final class ReminderScheduler {
 
         let calendar = Calendar.current
         let now = Date()
-        var handled = handledToday(now: now, calendar: calendar)
         let paths = UserDefaults.standard.stringArray(forKey: ProjectStore.defaultsKey) ?? []
         let since = now.addingTimeInterval(-Double(LocalCommits.days) * 86_400)
         let dates = await Task.detached { LocalCommits.recent(forProjectsAt: paths, since: since).map(\.date) }.value
@@ -82,11 +84,14 @@ final class ReminderScheduler {
 
         let usual = UsualTime.secondsIntoDay(from: dates, now: now, calendar: calendar)
         let plan = ReminderPlan.make(config: config, usualSecondsIntoDay: usual, on: now, calendar: calendar)
-        if handled != Self.allDone, isLitToday(now: now, calendar: calendar) {
+        if !isDoneToday(now: now, calendar: calendar), isLitToday(now: now, calendar: calendar) {
             markAllDone(now: now, calendar: calendar)
-            handled = Self.allDone
         }
-        switch plan.step(now: Date(), handled: handled) {
+        if isDoneToday(now: now, calendar: calendar) {
+            arm(at: Self.startOfNextDay(after: now, calendar: calendar))
+            return
+        }
+        switch plan.step(now: Date(), lastSent: lastSentToday(now: now, calendar: calendar)) {
         case .send(let index):
             await fire(index: index, plan: plan, config: config)
         case .wait(let moment):
@@ -127,7 +132,7 @@ final class ReminderScheduler {
                 group: Self.notificationID,
                 playSound: config.playsSound
             )
-            setHandled(index + 1, now: now, calendar: calendar)
+            UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Self.lastSentKey)
         }
         isFiring = false
         evaluate()
@@ -161,23 +166,24 @@ final class ReminderScheduler {
 
     // MARK: What was already done today
 
-    /// How many of today's reminders are already sent or skipped. A new day starts from 0.
-    private func handledToday(now: Date, calendar: Calendar) -> Int {
-        let today = TodayActivity.dayString(for: now, calendar: calendar)
-        guard UserDefaults.standard.string(forKey: Self.dayKey) == today else {
+    /// When today's last reminder was sent, or nil when none was sent today.
+    private func lastSentToday(now: Date, calendar: Calendar) -> Date? {
+        let stored = UserDefaults.standard.double(forKey: Self.lastSentKey)
+        guard stored > 0 else { return nil }
+        let sent = Date(timeIntervalSince1970: stored)
+        guard calendar.isDate(sent, inSameDayAs: now) else {
             previousBody = nil
-            return 0
+            return nil
         }
-        return UserDefaults.standard.integer(forKey: Self.handledKey)
+        return sent
     }
 
-    private func setHandled(_ count: Int, now: Date, calendar: Calendar) {
-        UserDefaults.standard.set(TodayActivity.dayString(for: now, calendar: calendar), forKey: Self.dayKey)
-        UserDefaults.standard.set(count, forKey: Self.handledKey)
+    private func isDoneToday(now: Date, calendar: Calendar) -> Bool {
+        UserDefaults.standard.string(forKey: Self.doneDayKey) == TodayActivity.dayString(for: now, calendar: calendar)
     }
 
     private func markAllDone(now: Date, calendar: Calendar) {
-        setHandled(Self.allDone, now: now, calendar: calendar)
+        UserDefaults.standard.set(TodayActivity.dayString(for: now, calendar: calendar), forKey: Self.doneDayKey)
         Task { await notifications.removeDelivered(inGroup: Self.notificationID) }
     }
 

@@ -44,7 +44,8 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
         return ReminderPlan(times: times)
     }
 
-    /// What to do at `now`. `handled` is how many of today's reminders are already sent or skipped.
+    /// What to do at `now`. `lastSent` is when today's last reminder was sent, or nil when none was.
+    /// It is a moment, not a count, so changing the settings (which changes `times`) never skips a reminder.
     enum Step: Equatable {
         /// Send reminder number `index` now. If several were due (the Mac was asleep), only the latest is sent.
         case send(index: Int)
@@ -54,11 +55,10 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
         case finished
     }
 
-    func step(now: Date, handled: Int) -> Step {
-        if let lastPassed = times.lastIndex(where: { $0 <= now }), lastPassed >= handled {
-            return .send(index: lastPassed)
-        }
-        if handled < times.count { return .wait(until: times[handled]) }
+    func step(now: Date, lastSent: Date?) -> Step {
+        let open = times.indices.filter { lastSent == nil || times[$0] > lastSent! }
+        if let due = open.last(where: { times[$0] <= now }) { return .send(index: due) }
+        if let next = open.first(where: { times[$0] > now }) { return .wait(until: times[next]) }
         return .finished
     }
 

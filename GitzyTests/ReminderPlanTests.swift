@@ -9,8 +9,8 @@ struct ReminderPlanTests {
         return calendar
     }()
 
-    private func at(_ hour: Int, _ minute: Int = 0) -> Date {
-        calendar.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: hour, minute: minute)) ?? .distantPast
+    private func at(_ hour: Int, _ minute: Int = 0, _ second: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: hour, minute: minute, second: second)) ?? .distantPast
     }
 
     private func plan(usual: Int?, _ edit: (inout ReminderConfig) -> Void = { _ in }) -> ReminderPlan {
@@ -52,25 +52,32 @@ struct ReminderPlanTests {
 
     @Test func nothingIsDueBeforeTheFirstReminder() {
         let result = plan(usual: 22 * 3600)
-        #expect(result.step(now: at(15), handled: 0) == .wait(until: at(21, 30)))
+        #expect(result.step(now: at(15), lastSent: nil) == .wait(until: at(21, 30)))
     }
 
     @Test func aDueReminderIsSent() {
         let result = plan(usual: 22 * 3600)
-        #expect(result.step(now: at(21, 31), handled: 0) == .send(index: 0))
-        #expect(result.step(now: at(21, 31), handled: 1) == .wait(until: at(22, 30)))
+        #expect(result.step(now: at(21, 31), lastSent: nil) == .send(index: 0))
+        #expect(result.step(now: at(21, 31), lastSent: at(21, 30, 5)) == .wait(until: at(22, 30)))
     }
 
     @Test func missedRemindersAreSkippedAndOnlyTheLatestIsSent() {
         // The Mac slept through the first two.
         let result = plan(usual: 22 * 3600)
-        #expect(result.step(now: at(22, 45), handled: 0) == .send(index: 1))
-        #expect(result.step(now: at(22, 45), handled: 2) == .wait(until: at(23, 30)))
+        #expect(result.step(now: at(22, 45), lastSent: nil) == .send(index: 1))
+        #expect(result.step(now: at(22, 45), lastSent: at(22, 45)) == .wait(until: at(23, 30)))
     }
 
     @Test func afterTheLastReminderTheDayIsFinished() {
         let result = plan(usual: 22 * 3600)
-        #expect(result.step(now: at(23, 40), handled: 3) == .finished)
+        #expect(result.step(now: at(23, 40), lastSent: at(23, 30, 2)) == .finished)
+    }
+
+    @Test func changingTheTimeLaterInTheDayDoesNotSkipTheNewReminder() {
+        // Two reminders went out at 6:00 and 6:30 PM. The set time is then changed to 7:45 PM at 7:40 PM.
+        let changed = plan(usual: nil) { $0.mode = .setTime; $0.setTimeSecondsIntoDay = 19 * 3600 + 45 * 60; $0.followUpMinutes = 30 }
+        #expect(changed.step(now: at(19, 40), lastSent: at(18, 30)) == .wait(until: at(19, 45)))
+        #expect(changed.step(now: at(19, 45), lastSent: at(18, 30)) == .send(index: 0))
     }
 
     @Test func levelsGetMoreUrgent() {
