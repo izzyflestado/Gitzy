@@ -14,7 +14,7 @@ nonisolated struct KeyShortcutTests {
 
     @Test func defaultsAreAllowedAndDifferent() {
         let defaults = ShortcutAction.allCases.map(\.defaultShortcut)
-        #expect(defaults.allSatisfy(\.isAllowed))
+        #expect(defaults.allSatisfy { $0.isAllowed })
         #expect(Set(defaults).count == defaults.count)
     }
 
