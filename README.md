@@ -112,6 +112,7 @@ They work in every app. Change them in Settings.
 16. [x] Settings: remove "First reminder" (always 30 min before yesterday's last commit)
 17. [x] Settings: remove "Most per day" (reminders repeat until the square is lit or the day ends)
 18. [x] Settings: remove the fallback time (the first reminder is at noon until Gitzy learns your time)
+19. [ ] Settings: remove "Never earlier than" (no reminder before 10 AM)
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
