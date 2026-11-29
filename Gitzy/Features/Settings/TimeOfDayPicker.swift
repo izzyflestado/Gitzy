@@ -25,7 +25,10 @@ struct TimeOfDayPicker: View {
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .strokeBorder(Color.primary.opacity(0.18), lineWidth: 1)
                         )
-                        .padding(.horizontal, -6)
+                        // The picker already leaves about 3 points before the hour and none after AM/PM,
+                        // so the box reaches out less on the left to end up with the same gap on both sides.
+                        .padding(.leading, -3)
+                        .padding(.trailing, -6)
                         .padding(.vertical, -2)
                 }
             }
