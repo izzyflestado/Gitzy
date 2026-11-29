@@ -105,7 +105,7 @@ They work in every app. Change them in Settings.
 9. [x] Notifications: send the reminders on time, check GitHub again right before sending, and stop once today's square is lit
 10. [x] Settings: streak reminders (on/off, how early, fallback time, follow-ups, sound, test button)
 11. [x] Settings: launch Gitzy at login, so reminders work without opening it
-12. [ ] Docs: describe the streak reminders, the privacy side and how to add a custom sound
+12. [x] Docs: describe the streak reminders, the privacy side and how to add a custom sound
 
 ## Limitations
 
