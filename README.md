@@ -115,7 +115,7 @@ They work in every app. Change them in Settings.
 19. [x] Settings: remove "Never earlier than" (no reminder before 10 AM)
 20. [x] Settings: remove the explanation text under Streak reminders
 21. [x] Settings: repeat times read as hours (1 hr, 1 hr 30 min, 2 hr)
-22. [ ] Settings: choose what the reminder time is based on (a set time, your commit habits, or both)
+22. [x] Settings: choose what the reminder time is based on (a set time, your commit habits, or both)
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
