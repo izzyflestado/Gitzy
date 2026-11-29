@@ -1,0 +1,63 @@
+import Foundation
+
+/// When today's reminders are due, and what to do at a given moment.
+///
+/// The first reminder comes `leadMinutes` before the usual time of the last contribution (or before the fallback
+/// time when that is not known yet), but never before the earliest time of day. More reminders follow every
+/// `followUpMinutes` until `maxReminders` is reached or the day is nearly over.
+nonisolated struct ReminderPlan: Equatable, Sendable {
+    /// The moments of today's reminders, in order. The last one is the "last chance" one.
+    let times: [Date]
+
+    /// `usualSecondsIntoDay` is from UsualTime, or nil when nothing is known yet.
+    static func make(
+        config: ReminderConfig,
+        usualSecondsIntoDay: Int?,
+        on day: Date,
+        calendar: Calendar = .current
+    ) -> ReminderPlan {
+        let usual = usualSecondsIntoDay ?? config.fallbackSecondsIntoDay
+        let latest = ReminderConfig.latestSecondsIntoDay
+        let earliest = min(config.earliestSecondsIntoDay, latest)
+        var seconds = min(max(usual - config.leadMinutes * 60, earliest), latest)
+        var times: [Date] = []
+        let limit = max(config.maxReminders, 1)
+        while times.count < limit, seconds <= latest {
+            if let time = moment(secondsIntoDay: seconds, on: day, calendar: calendar) { times.append(time) }
+            seconds += max(config.followUpMinutes, 1) * 60
+        }
+        return ReminderPlan(times: times)
+    }
+
+    /// What to do at `now`. `handled` is how many of today's reminders are already sent or skipped.
+    enum Step: Equatable {
+        /// Send reminder number `index` now. If several were due (the Mac was asleep), only the latest is sent.
+        case send(index: Int)
+        /// Nothing is due yet. Come back at this moment.
+        case wait(until: Date)
+        /// Nothing more to do today.
+        case finished
+    }
+
+    func step(now: Date, handled: Int) -> Step {
+        if let lastPassed = times.lastIndex(where: { $0 <= now }), lastPassed >= handled {
+            return .send(index: lastPassed)
+        }
+        if handled < times.count { return .wait(until: times[handled]) }
+        return .finished
+    }
+
+    /// The level of reminder number `index`.
+    func level(of index: Int) -> ReminderLevel {
+        ReminderLevel.level(forIndex: index, of: times.count)
+    }
+
+    private static func moment(secondsIntoDay: Int, on day: Date, calendar: Calendar) -> Date? {
+        calendar.date(
+            bySettingHour: secondsIntoDay / 3600,
+            minute: secondsIntoDay % 3600 / 60,
+            second: secondsIntoDay % 60,
+            of: day
+        )
+    }
+}
