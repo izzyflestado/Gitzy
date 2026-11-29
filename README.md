@@ -59,7 +59,7 @@ A macOS notification (banner and Notification Center, with a sound) when today's
 - Committed but didn't push? You get a message about that instead
 - Right before each reminder Gitzy asks GitHub again. If the square is lit, nothing is sent, and the rest of the day's reminders are cancelled
 - Uses this Mac's time zone, and a reminder never comes before 9 AM
-- In Settings you can change how early the first one comes, how often they repeat, the most per day, the fallback time and the sound. There is a button to send a test reminder
+- In Settings you can change how early the first one comes, how often they repeat, the most per day, the fallback time and the sound. There is a button to send a test reminder. Each press shows the next kind of message, so you can read them all
 - Reminders only come while Gitzy is running. Turn on "Open Gitzy when I log in" in Settings to keep it running
 **Custom reminder sound**
 Reminders use the default macOS notification sound. To use your own:

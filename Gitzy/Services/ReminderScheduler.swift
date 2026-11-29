@@ -11,7 +11,7 @@ import Foundation
 /// It only works while Gitzy is running, and only when reminders are on, a GitHub account is connected and macOS
 /// allows notifications.
 final class ReminderScheduler {
-    /// Every reminder uses this identifier, so a new one replaces the one before instead of piling up.
+    /// Every reminder is in this group, so a new one takes the place of the one before instead of piling up.
     static let notificationID = "gitzy.streak-reminder"
     /// Stored as the "handled" count to mean "nothing more today".
     private static let allDone = 99
@@ -124,7 +124,7 @@ final class ReminderScheduler {
             await notifications.send(
                 title: message.title,
                 body: message.body,
-                identifier: Self.notificationID,
+                group: Self.notificationID,
                 playSound: config.playsSound
             )
             setHandled(index + 1, now: now, calendar: calendar)
@@ -178,7 +178,7 @@ final class ReminderScheduler {
 
     private func markAllDone(now: Date, calendar: Calendar) {
         setHandled(Self.allDone, now: now, calendar: calendar)
-        notifications.removeDelivered(withIdentifiers: [Self.notificationID])
+        Task { await notifications.removeDelivered(inGroup: Self.notificationID) }
     }
 
     // MARK: Time maths

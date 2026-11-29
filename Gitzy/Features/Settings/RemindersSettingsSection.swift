@@ -7,7 +7,9 @@ struct RemindersSettingsSection: View {
     let settings: AppSettings
     let notifications: NotificationService
     let contributions: ContributionStore
-    @State private var testSent = false
+    /// How many test reminders were sent. Each press shows the next kind of message.
+    @State private var testCount = 0
+    @State private var testLabel: String?
 
     private var config: ReminderConfig { settings.reminderConfig }
 
@@ -44,8 +46,8 @@ struct RemindersSettingsSection: View {
                 Toggle("Play a sound", isOn: binding(\.playsSound))
                 HStack {
                     Button("Send a test reminder") { sendTest() }
-                    if testSent {
-                        Text("Sent")
+                    if let testLabel {
+                        Text("Sent: \(testLabel)")
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
@@ -102,12 +104,20 @@ struct RemindersSettingsSection: View {
         minutes == 0 ? "At your usual time" : "\(minutes) min before your usual time"
     }
 
+    /// Each press sends the next kind of message: first, follow-up and last chance, each once with nothing pushed and
+    /// once with unpushed commits. With no streak yet, a sample 7-day streak is used so the streak messages show too.
     private func sendTest() {
+        let step = testCount
+        testCount += 1
+        let levels: [(ReminderLevel, String)] = [(.first, "first reminder"), (.followUp, "follow-up"), (.lastChance, "last chance")]
+        let (level, name) = levels[step % levels.count]
+        let unpushed = (step / levels.count) % 2 == 1
+        let realStreak = contributions.snapshot?.currentStreak ?? 0
         let context = ReminderContext(
-            streak: contributions.snapshot?.currentStreak ?? 0,
-            level: .first,
+            streak: realStreak > 0 ? realStreak : 7,
+            level: level,
             minutesLeft: ReminderScheduler.minutesLeft(in: Date(), calendar: .current),
-            unpushedCommits: 0
+            unpushedCommits: unpushed ? 2 : 0
         )
         let message = ReminderMessages.make(context)
         Task {
@@ -115,10 +125,10 @@ struct RemindersSettingsSection: View {
             await notifications.send(
                 title: message.title,
                 body: message.body,
-                identifier: ReminderScheduler.notificationID + ".test",
+                group: ReminderScheduler.notificationID + "-test",
                 playSound: config.playsSound
             )
-            testSent = notifications.permission == .allowed
+            testLabel = notifications.permission == .allowed ? name + (unpushed ? ", unpushed commits" : "") : nil
         }
     }
 

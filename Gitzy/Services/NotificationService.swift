@@ -56,22 +56,27 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: Sending
 
-    /// Shows a notification now. Sending again with the same `identifier` replaces the earlier one instead of stacking.
+    /// Shows a notification now. A notification Gitzy showed earlier with the same `group` is taken away first, so they
+    /// never pile up. Each one gets its own identifier: macOS treats a repeated identifier as an update of the one
+    /// on screen and then shows no banner, only the sound.
     /// Does nothing when macOS has not allowed notifications.
-    func send(title: String, body: String, identifier: String, playSound: Bool = true) async {
+    func send(title: String, body: String, group: String, playSound: Bool = true) async {
         await refreshPermission()
         guard permission == .allowed else { return }
+        await removeDelivered(inGroup: group)
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         if playSound { content.sound = Self.sound() }
-        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
+        let request = UNNotificationRequest(identifier: "\(group).\(UUID().uuidString)", content: content, trigger: nil)
         try? await center.add(request)
     }
 
-    /// Takes back notifications Gitzy already showed, for example once today's square on the graph is lit.
-    func removeDelivered(withIdentifiers identifiers: [String]) {
-        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+    /// Takes back notifications Gitzy already showed in `group`, for example once today's square on the graph is lit.
+    func removeDelivered(inGroup group: String) async {
+        let delivered = await center.deliveredNotifications()
+        let ids = delivered.map(\.request.identifier).filter { $0.hasPrefix(group + ".") }
+        center.removeDeliveredNotifications(withIdentifiers: ids)
     }
 
     /// The custom reminder sound when one is installed (see ReminderSound), and macOS's default sound otherwise.
