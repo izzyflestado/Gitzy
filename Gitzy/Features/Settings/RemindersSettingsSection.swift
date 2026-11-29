@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The streak reminders part of Settings: on or off, how often reminders repeat, the sound, and a button that sends a
+/// The streak reminders part of Settings: on or off, what the reminder time is based on, how often reminders repeat, the sound, and a button that sends a
 /// test reminder.
 struct RemindersSettingsSection: View {
     let settings: AppSettings
@@ -25,6 +25,14 @@ struct RemindersSettingsSection: View {
                         Spacer()
                         Button("Open System Settings") { openNotificationSettings() }
                     }
+                }
+                Picker("Send reminders based on", selection: binding(\.mode)) {
+                    ForEach(ReminderMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                if config.mode != .behavior {
+                    DatePicker("Reminder time", selection: timeBinding(\.setTimeSecondsIntoDay), displayedComponents: .hourAndMinute)
                 }
                 Picker("Remind me again every", selection: binding(\.followUpMinutes)) {
                     ForEach(ReminderConfig.followUpOptions, id: \.self) { minutes in
@@ -62,6 +70,22 @@ struct RemindersSettingsSection: View {
         Binding(
             get: { config[keyPath: keyPath] },
             set: { value in settings.updateReminders { $0[keyPath: keyPath] = value } }
+        )
+    }
+
+    /// A time of day stored as seconds since midnight, shown by a DatePicker (which needs a Date, today's date is used).
+    /// The exact minute is kept.
+    private func timeBinding(_ keyPath: WritableKeyPath<ReminderConfig, Int>) -> Binding<Date> {
+        Binding(
+            get: {
+                let seconds = config[keyPath: keyPath]
+                return Calendar.current.date(bySettingHour: seconds / 3600, minute: seconds % 3600 / 60, second: 0, of: Date()) ?? Date()
+            },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                let seconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60
+                settings.updateReminders { $0[keyPath: keyPath] = seconds }
+            }
         )
     }
 

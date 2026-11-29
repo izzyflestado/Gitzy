@@ -2,8 +2,8 @@ import Foundation
 
 /// When today's reminders are due, and what to do at a given moment.
 ///
-/// The first reminder comes `ReminderConfig.leadMinutes` before the usual time of the last contribution. When that is not known yet,
-/// it comes at the fallback time. It never comes before the earliest time of day. More reminders follow every
+/// What the first reminder is based on depends on `config.mode`: a time the person set, the usual time of their
+/// last contribution (30 minutes before it, never before 10 AM, noon when it is not known yet), or the earlier of both. More reminders follow every
 /// `followUpMinutes` until the day is nearly over (the plan does not know when the square gets lit. The scheduler stops
 /// the reminders at that moment).
 nonisolated struct ReminderPlan: Equatable, Sendable {
@@ -17,11 +17,16 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
         on day: Date,
         calendar: Calendar = .current
     ) -> ReminderPlan {
-        // A learned usual time gets the lead taken off. The fallback time is already the time of the first reminder.
-        let first = usualSecondsIntoDay.map { $0 - ReminderConfig.leadMinutes * 60 } ?? ReminderConfig.fallbackSecondsIntoDay
         let latest = ReminderConfig.latestSecondsIntoDay
-        let earliest = ReminderConfig.earliestSecondsIntoDay
-        var seconds = min(max(first, earliest), latest)
+        // A learned time is 30 minutes before the usual time, and never before the earliest time of day.
+        let learned = usualSecondsIntoDay.map { max($0 - ReminderConfig.leadMinutes * 60, ReminderConfig.earliestSecondsIntoDay) }
+        let first: Int
+        switch config.mode {
+        case .setTime: first = config.setTimeSecondsIntoDay
+        case .behavior: first = learned ?? ReminderConfig.fallbackSecondsIntoDay
+        case .hybrid: first = learned.map { min($0, config.setTimeSecondsIntoDay) } ?? config.setTimeSecondsIntoDay
+        }
+        var seconds = min(max(first, 0), latest)
         var times: [Date] = []
         while seconds <= latest {
             if let time = moment(secondsIntoDay: seconds, on: day, calendar: calendar) { times.append(time) }

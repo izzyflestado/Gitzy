@@ -31,4 +31,22 @@ struct ReminderConfigTests {
         let data = try JSONEncoder().encode(config)
         #expect(try JSONDecoder().decode(ReminderConfig.self, from: data) == config)
     }
+
+    @Test func settingsSavedBeforeTheModeExistedStillLoad() throws {
+        let old = #"{"isEnabled":true,"followUpMinutes":30,"playsSound":false}"#
+        let loaded = try JSONDecoder().decode(ReminderConfig.self, from: Data(old.utf8))
+        #expect(loaded.isEnabled)
+        #expect(loaded.followUpMinutes == 30)
+        #expect(loaded.playsSound == false)
+        #expect(loaded.mode == .behavior)
+        #expect(loaded.setTimeSecondsIntoDay == 20 * 3600)
+    }
+
+    @Test func theSetTimeKeepsTheExactMinute() {
+        var config = ReminderConfig()
+        config.setTimeSecondsIntoDay = 6 * 3600 + 10 * 60
+        #expect(config.sanitized().setTimeSecondsIntoDay == 6 * 3600 + 10 * 60)
+        config.setTimeSecondsIntoDay = 99 * 3600
+        #expect(config.sanitized().setTimeSecondsIntoDay == 23 * 3600 + 59 * 60)
+    }
 }

@@ -1,9 +1,33 @@
 import Foundation
 
+/// What the time of the first reminder is based on.
+nonisolated enum ReminderMode: String, CaseIterable, Identifiable, Codable, Sendable {
+    /// Always at the time the person sets.
+    case setTime
+    /// 30 minutes before the usual time of the last commit of the day, learned from commits on this Mac.
+    case behavior
+    /// Both: whichever of the two times is earlier, so a reminder always comes by the set time.
+    case hybrid
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .setTime: return "Set time"
+        case .behavior: return "My commit habits"
+        case .hybrid: return "Both (the earlier one)"
+        }
+    }
+}
+
 /// The reminder choices the person can change in Settings. Times of day are seconds since midnight, on this Mac.
 nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     /// Streak reminders on or off.
     var isEnabled = false
+    /// What the time of the first reminder is based on.
+    var mode = ReminderMode.behavior
+    /// The time of the first reminder for the Set time and Both choices. Seconds since midnight. 8 PM.
+    var setTimeSecondsIntoDay = 20 * 3600
     /// Minutes between one reminder and the next, while today's square is still empty.
     var followUpMinutes = 60
     /// Play a sound with each reminder.
@@ -16,6 +40,19 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     static let fallbackSecondsIntoDay = 12 * 3600
     /// No reminder comes before 10 AM, however early you usually commit.
     static let earliestSecondsIntoDay = 10 * 3600
+    /// Settings saved before a choice existed do not have it, so every field falls back to its default when missing.
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = ReminderConfig()
+        isEnabled = try values.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? defaults.isEnabled
+        mode = try values.decodeIfPresent(ReminderMode.self, forKey: .mode) ?? defaults.mode
+        setTimeSecondsIntoDay = try values.decodeIfPresent(Int.self, forKey: .setTimeSecondsIntoDay) ?? defaults.setTimeSecondsIntoDay
+        followUpMinutes = try values.decodeIfPresent(Int.self, forKey: .followUpMinutes) ?? defaults.followUpMinutes
+        playsSound = try values.decodeIfPresent(Bool.self, forKey: .playsSound) ?? defaults.playsSound
+    }
+
     static let followUpOptions = [30, 45, 60, 90, 120]
 
     /// "30 min", "1 hr", "1 hr 30 min", "2 hr".
@@ -34,6 +71,7 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     func sanitized() -> ReminderConfig {
         var fixed = self
         if !Self.followUpOptions.contains(fixed.followUpMinutes) { fixed.followUpMinutes = ReminderConfig().followUpMinutes }
+        fixed.setTimeSecondsIntoDay = min(max(fixed.setTimeSecondsIntoDay, 0), 23 * 3600 + 59 * 60)
         return fixed
     }
 }

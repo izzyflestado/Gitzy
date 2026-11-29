@@ -79,4 +79,37 @@ struct ReminderPlanTests {
         #expect(result.level(of: 1) == .followUp)
         #expect(result.level(of: 2) == .lastChance)
     }
+
+    @Test func setTimeModeIgnoresWhatWasLearned() {
+        let result = plan(usual: 22 * 3600) { $0.mode = .setTime; $0.setTimeSecondsIntoDay = 18 * 3600 + 10 * 60 }
+        #expect(result.times.first == at(18, 10))
+        #expect(plan(usual: nil) { $0.mode = .setTime; $0.setTimeSecondsIntoDay = 18 * 3600 + 10 * 60 }.times.first == at(18, 10))
+    }
+
+    @Test func setTimeModeMayBeBeforeTenAM() {
+        #expect(plan(usual: nil) { $0.mode = .setTime; $0.setTimeSecondsIntoDay = 7 * 3600 }.times.first == at(7))
+    }
+
+    @Test func habitsModeIgnoresTheSetTime() {
+        #expect(plan(usual: 22 * 3600) { $0.mode = .behavior; $0.setTimeSecondsIntoDay = 18 * 3600 }.times.first == at(21, 30))
+    }
+
+    @Test func bothModeUsesTheEarlierTime() {
+        // Learned 9:30 PM, set 6:10 PM: the set time is earlier.
+        #expect(plan(usual: 22 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 18 * 3600 + 10 * 60 }.times.first == at(18, 10))
+        // Learned 5:30 PM, set 8 PM: the learned time is earlier.
+        #expect(plan(usual: 18 * 3600) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 20 * 3600 }.times.first == at(17, 30))
+    }
+
+    @Test func bothModeUsesTheSetTimeWhenNothingIsLearned() {
+        #expect(plan(usual: nil) { $0.mode = .hybrid; $0.setTimeSecondsIntoDay = 19 * 3600 }.times.first == at(19))
+    }
+
+    @Test func repeatsStillFollowInEveryMode() {
+        for mode in ReminderMode.allCases {
+            let result = plan(usual: 22 * 3600) { $0.mode = mode; $0.setTimeSecondsIntoDay = 18 * 3600; $0.followUpMinutes = 90 }
+            #expect(result.times.count >= 2)
+            #expect(result.times[1].timeIntervalSince(result.times[0]) == 90 * 60)
+        }
+    }
 }
