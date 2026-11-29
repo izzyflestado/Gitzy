@@ -26,14 +26,14 @@ struct ReminderConfigTests {
         #expect(fixed.leadMinutes == 30)
         #expect(fixed.followUpMinutes == 60)
         #expect(fixed.maxReminders == 5)
-        #expect(fixed.fallbackSecondsIntoDay == 23 * 3600 + 45 * 60)
+        #expect(fixed.fallbackSecondsIntoDay == 23 * 3600 + 59 * 60)
         #expect(fixed.earliestSecondsIntoDay == 0)
     }
 
-    @Test func timesSnapToTheStep() {
+    @Test func timesKeepTheExactMinute() {
         var config = ReminderConfig()
-        config.fallbackSecondsIntoDay = 20 * 3600 + 14 * 60
-        #expect(config.sanitized().fallbackSecondsIntoDay == 20 * 3600)
+        config.fallbackSecondsIntoDay = 6 * 3600 + 10 * 60
+        #expect(config.sanitized().fallbackSecondsIntoDay == 6 * 3600 + 10 * 60)
     }
 
     @Test func theChoicesSurviveSavingAndLoading() throws {

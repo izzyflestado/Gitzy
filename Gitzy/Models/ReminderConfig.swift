@@ -21,8 +21,6 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     static let leadOptions = [0, 15, 30, 45, 60, 90, 120]
     static let followUpOptions = [30, 45, 60, 90, 120]
     static let maxRemindersRange = 1...5
-    /// Times are chosen in steps of this many minutes.
-    static let timeStepMinutes = 15
 
     /// The last moment a reminder may come (11:55 PM). After it there is no time left to act on one.
     static let latestSecondsIntoDay = 23 * 3600 + 55 * 60
@@ -39,10 +37,8 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
         return fixed
     }
 
-    /// A time of day inside 00:00 to 23:45, on a 15 minute step.
+    /// A time of day inside 00:00 to 23:59. The exact minute is kept.
     private static func clampedTime(_ seconds: Int) -> Int {
-        let step = timeStepMinutes * 60
-        let rounded = (seconds / step) * step
-        return min(max(rounded, 0), 23 * 3600 + 45 * 60)
+        min(max(seconds, 0), 23 * 3600 + 59 * 60)
     }
 }
