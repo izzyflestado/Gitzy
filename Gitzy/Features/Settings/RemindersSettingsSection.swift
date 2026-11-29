@@ -38,9 +38,10 @@ struct RemindersSettingsSection: View {
                     LabeledContent("Reminder time") {
                         TextField("Reminder time", text: $timeText, prompt: Text("7:45 PM"))
                             .labelsHidden()
-                            .textFieldStyle(.roundedBorder)
+                            // Plain text on the right, like the values of the other rows. Click it to type a new time.
+                            .textFieldStyle(.plain)
                             .multilineTextAlignment(.trailing)
-                            .frame(width: 100)
+                            .fixedSize()
                             .focused($timeFieldFocused)
                             .onSubmit {
                                 commitTime()
