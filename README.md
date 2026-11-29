@@ -51,6 +51,21 @@ Grab the latest [Gitzy.dmg](https://github.com/izzyflestado/Gitzy/releases/downl
 
   Hover it for today's numbers
 
+**Streak reminders**
+A macOS notification (banner and Notification Center, with a sound) when today's square on your graph is still empty. Off until you turn it on in Settings, under Streak reminders.
+- The first reminder comes a bit before the time you usually make your last commit of the day. Last commit at 10 PM yesterday, reminder around 9:30 PM today. Gitzy learns that time from the commits on this Mac. Until it has seen some, it uses the time you set in Settings (8 PM)
+- More reminders follow (every hour, up to 3 a day), and they get more urgent. The last one is the loudest
+- The messages change every time, and they mention your streak and how long is left today
+- Committed but didn't push? You get a message about that instead
+- Right before each reminder Gitzy asks GitHub again. If the square is lit, nothing is sent, and the rest of the day's reminders are cancelled
+- Uses this Mac's time zone, and a reminder never comes before 9 AM
+- In Settings you can change how early the first one comes, how often they repeat, the most per day, the fallback time and the sound. There is a button to send a test reminder
+- Reminders only come while Gitzy is running. Turn on "Open Gitzy when I log in" in Settings to keep it running
+**Custom reminder sound**
+Reminders use the default macOS notification sound. To use your own:
+1. Make a short sound (under 30 seconds) as `.caf`, `.aiff` or `.wav`, named `GitzyReminder`. To convert an mp3: `afconvert -f caff -d LEI16 song.mp3 GitzyReminder.caf`
+2. Put it in `~/Library/Sounds` (make the folder if it isn't there)
+3. Press "Send a test reminder" in Settings. No restart needed. Delete the file to go back to the default
 **Shortcuts**
 
 They work in every app. Change them in Settings.
@@ -76,6 +91,7 @@ They work in every app. Change them in Settings.
 - Git stuff is read straight from the files. No git process, nothing is written to your repos
 - App-Based Widget Visibility only looks at which windows are on screen and where. No titles, no contents, no screen recording permission
 - The dot reads this Mac's git logs for today's commits, only in projects that have a GitHub remote
+- Streak reminders read this Mac's git logs for the time of your commits (not the messages) to learn your usual time. Nothing is saved except your reminder settings and which reminders were already sent today. Nothing leaves your Mac
 
 ## Roadmap
 1. [x] Add Kiro for detected IDEs
@@ -95,5 +111,7 @@ They work in every app. Change them in Settings.
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
 - **The dot and the graph aren't live.** They update when you open the Gitzy menu, when you press refresh, and on the timer you pick in Settings (15, 30, 60 min or manual only). So after you push, the dot can stay orange until the next update
+- **Reminders need Gitzy running.** macOS can't show them when Gitzy is quit, and they are not sent while your Mac sleeps (after waking you get the latest one that was due)
+- **Your usual time comes from this Mac.** GitHub's graph only has days, not times, so commits made on another computer are not part of it until you pull them here
 - **Only Xcode, VS Code and Kiro.** The widget and the "current project" shortcuts can't see other editors
 
