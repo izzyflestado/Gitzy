@@ -119,6 +119,7 @@ They work in every app. Change them in Settings.
 23. [x] Settings: "Both" sends a reminder at the set time and at the learned time (not just the earlier one)
 24. [x] Fix: the reminder time field can be edited and left (the blue edit box goes away)
 25. [x] Fix: the reminder time is a text field you confirm with Enter (the system time field got stuck in edit mode)
+26. [ ] Fix: the reminder time accepts any minute typed as "7 32", "732" or "7:32"
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
