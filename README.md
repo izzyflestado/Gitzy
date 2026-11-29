@@ -85,7 +85,7 @@ They work in every app. Change them in Settings.
 5. [x] Notifications: ask for permission and send a macOS notification with a sound
 6. [x] Notifications: random Duolingo-style streak messages that get more urgent, and know about your streak and unpushed commits
 7. [x] Notifications: learn when you usually make your last contribution of the day
-8. [ ] Notifications: plan the day's reminders (a bit before your usual time, then more urgent ones, none after the square is lit)
+8. [x] Notifications: plan the day's reminders (a bit before your usual time, then more urgent ones, none after the square is lit)
 
 ## Limitations
 
