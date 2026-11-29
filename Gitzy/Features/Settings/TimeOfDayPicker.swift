@@ -1,133 +1,147 @@
+import AppKit
 import SwiftUI
 
-/// A time of day (seconds since midnight) chosen with two menus side by side: the hour ("7 PM") and the minute (":57").
+/// macOS's own time picker (hour and minute, typed or changed with the arrow keys), for a time of day stored as
+/// seconds since midnight.
 ///
-/// Each one is drawn by a real native menu, so it looks and highlights exactly like the other rows in Settings. A click
-/// does not open the long native list, though. It opens a short scrolling list instead: five rows, the current value in
-/// the middle with two above and two below. Every minute of the day can still be picked.
+/// SwiftUI's DatePicker in a Settings form kept the picker selected (the blue minute) forever: Enter did nothing and
+/// clicking elsewhere did not let go. This wraps NSDatePicker directly so that Enter, Esc or a click anywhere else in
+/// the window finishes editing. Every change is saved straight away, to the exact minute.
 struct TimeOfDayPicker: View {
     @Binding var secondsIntoDay: Int
+    @State private var isEditing = false
 
     var body: some View {
-        HStack(spacing: 4) {
-            ShortListMenu(
-                title: "Hour",
-                values: Array(0..<24),
-                selection: hourBinding,
-                label: Self.hourLabel
-            )
-            ShortListMenu(
-                title: "Minute",
-                values: Array(0..<60),
-                selection: minuteBinding,
-                label: Self.minuteLabel
-            )
-        }
-        .fixedSize()
-    }
-
-    private var hour: Int { min(max(secondsIntoDay / 3600, 0), 23) }
-    private var minute: Int { min(max(secondsIntoDay % 3600 / 60, 0), 59) }
-
-    private var hourBinding: Binding<Int> {
-        Binding(get: { hour }, set: { secondsIntoDay = Self.seconds(hour: $0, minute: minute) })
-    }
-
-    private var minuteBinding: Binding<Int> {
-        Binding(get: { minute }, set: { secondsIntoDay = Self.seconds(hour: hour, minute: $0) })
-    }
-
-    // MARK: Words and numbers
-
-    /// "12 AM", "7 AM", "12 PM", "7 PM".
-    static func hourLabel(_ hour: Int) -> String {
-        let twelve = hour % 12 == 0 ? 12 : hour % 12
-        return "\(twelve) \(hour < 12 ? "AM" : "PM")"
-    }
-
-    /// ":05", ":57".
-    static func minuteLabel(_ minute: Int) -> String {
-        ":" + String(format: "%02d", minute)
-    }
-
-    static func seconds(hour: Int, minute: Int) -> Int {
-        hour * 3600 + minute * 60
-    }
-}
-
-/// A native menu button that opens a short scrolling list instead of its long native menu.
-private struct ShortListMenu: View {
-    let title: String
-    let values: [Int]
-    @Binding var selection: Int
-    let label: (Int) -> String
-    @State private var isOpen = false
-
-    var body: some View {
-        // The real menu draws the button (look and hover). It only ever holds the current value, because its own list
-        // is never opened: the clear layer on top takes the click and opens the short list.
-        Picker(title, selection: $selection) {
-            Text(label(selection)).tag(selection)
-        }
-        .labelsHidden()
-        .fixedSize()
-        .overlay {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { isOpen = true }
-        }
-        .popover(isPresented: $isOpen, arrowEdge: .bottom) {
-            ShortScrollList(values: values, selection: $selection, label: label) { isOpen = false }
-        }
-        .accessibilityLabel(title)
-    }
-}
-
-/// Five rows tall: the chosen value in the middle, two above and two below. Scroll for the rest.
-private struct ShortScrollList: View {
-    let values: [Int]
-    @Binding var selection: Int
-    let label: (Int) -> String
-    let done: () -> Void
-
-    static let visibleRows = 5
-    private let rowHeight: CGFloat = 24
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.vertical) {
-                LazyVStack(spacing: 0) {
-                    ForEach(values, id: \.self) { value in
-                        row(value)
-                    }
+        // The picker never draws its own box (it sits tight against the text). This one has room on both sides,
+        // and shows only while editing, so at rest the time reads like the values of the other rows.
+        NativeTimePicker(secondsIntoDay: $secondsIntoDay, isEditing: $isEditing)
+            .fixedSize()
+            .background {
+                if isEditing {
+                    // Drawn outward from the text, so the time does not move when editing starts.
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Color.primary.opacity(0.06))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.18), lineWidth: 1)
+                        )
+                        // The picker already leaves about 3 points before the hour and none after AM/PM,
+                        // so the box reaches out less on the left to end up with the same gap on both sides.
+                        .padding(.leading, -3)
+                        .padding(.trailing, -6)
+                        .padding(.vertical, -2)
                 }
-                .padding(.vertical, rowHeight * 2)   // so the first and last values can sit in the middle too
-                .padding(.horizontal, 5)
             }
-            .scrollIndicators(.never)
-            .frame(width: 92, height: rowHeight * CGFloat(Self.visibleRows))
-            .onAppear { proxy.scrollTo(selection, anchor: .center) }
+    }
+
+    /// Today at `seconds` since midnight. The picker needs a whole date, but only its hour and minute are used.
+    static func date(fromSeconds seconds: Int, now: Date = Date(), calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: seconds / 3600, minute: seconds % 3600 / 60, second: 0, of: now) ?? now
+    }
+
+    /// Seconds since midnight of the hour and minute in `date`.
+    static func seconds(from date: Date, calendar: Calendar = .current) -> Int {
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        return (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60
+    }
+}
+
+/// The NSDatePicker itself, with no box of its own.
+private struct NativeTimePicker: NSViewRepresentable {
+    @Binding var secondsIntoDay: Int
+    @Binding var isEditing: Bool
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeNSView(context: Context) -> FinishingDatePicker {
+        let picker = FinishingDatePicker()
+        // Only the time itself, with no stepper (the up and down arrows) next to it.
+        picker.datePickerStyle = .textField
+        picker.datePickerElements = .hourMinute
+        picker.datePickerMode = .single
+        // No box while it is not being edited, so it reads like the values of the other rows.
+        picker.isBezeled = false
+        picker.isBordered = false
+        picker.drawsBackground = false
+        picker.font = .systemFont(ofSize: NSFont.systemFontSize)
+        picker.dateValue = TimeOfDayPicker.date(fromSeconds: secondsIntoDay)
+        picker.onEditingChange = { [weak coordinator = context.coordinator] editing in
+            coordinator?.editingChanged(editing)
+        }
+        picker.target = context.coordinator
+        picker.action = #selector(Coordinator.changed(_:))
+        picker.setContentHuggingPriority(.required, for: .horizontal)
+        return picker
+    }
+
+    func updateNSView(_ picker: FinishingDatePicker, context: Context) {
+        context.coordinator.parent = self
+        // Only when the saved time really differs, so the picker is never reset while it is being edited.
+        if TimeOfDayPicker.seconds(from: picker.dateValue) != secondsIntoDay {
+            picker.dateValue = TimeOfDayPicker.date(fromSeconds: secondsIntoDay)
         }
     }
 
-    private func row(_ value: Int) -> some View {
-        let isSelected = value == selection
-        return Button {
-            selection = value
-            done()
-        } label: {
-            Text(label(value))
-                .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
-                .monospacedDigit()
-                .frame(maxWidth: .infinity, minHeight: rowHeight)
-                .foregroundStyle(isSelected ? Color.white : Color.primary)
-                .background(
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(isSelected ? Color.accentColor : Color.clear)
-                )
-                .contentShape(Rectangle())
+    final class Coordinator: NSObject {
+        var parent: NativeTimePicker
+        init(_ parent: NativeTimePicker) { self.parent = parent }
+
+        func editingChanged(_ editing: Bool) {
+            if parent.isEditing != editing { parent.isEditing = editing }
         }
-        .buttonStyle(.plain)
-        .id(value)
+
+        @objc func changed(_ sender: NSDatePicker) {
+            let seconds = TimeOfDayPicker.seconds(from: sender.dateValue)
+            if seconds != parent.secondsIntoDay { parent.secondsIntoDay = seconds }
+        }
+    }
+}
+
+/// An NSDatePicker that stops editing on Enter, Return or Esc, and when the person clicks anywhere else in its window.
+/// It tells `onEditingChange` when editing starts and stops.
+final class FinishingDatePicker: NSDatePicker {
+    private var clickMonitor: Any?
+    var onEditingChange: ((Bool) -> Void)?
+
+    override func becomeFirstResponder() -> Bool {
+        let became = super.becomeFirstResponder()
+        if became { onEditingChange?(true) }
+        return became
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        if resigned { onEditingChange?(false) }
+        return resigned
+    }
+
+    override func keyDown(with event: NSEvent) {
+        switch event.keyCode {
+        case 36, 76, 53:   // Return, Enter on the number pad, Esc
+            window?.makeFirstResponder(nil)
+        default:
+            super.keyDown(with: event)
+        }
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        removeClickMonitor()
+        guard window != nil else { return }
+        clickMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            guard let self, let window = self.window, event.window === window, window.firstResponder === self else {
+                return event
+            }
+            let point = self.convert(event.locationInWindow, from: nil)
+            if !self.bounds.contains(point) { window.makeFirstResponder(nil) }
+            return event
+        }
+    }
+
+    deinit { removeClickMonitor() }
+
+    private func removeClickMonitor() {
+        if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
+        clickMonitor = nil
     }
 }
