@@ -17,7 +17,10 @@ struct TimeOfDayPicker: NSViewRepresentable {
         picker.datePickerStyle = .textFieldAndStepper
         picker.datePickerElements = .hourMinute
         picker.datePickerMode = .single
-        picker.isBezeled = true
+        // No box while it is not being edited, so it reads like the values of the other rows.
+        picker.isBezeled = false
+        picker.isBordered = false
+        picker.drawsBackground = false
         picker.font = .systemFont(ofSize: NSFont.systemFontSize)
         picker.dateValue = Self.date(fromSeconds: secondsIntoDay)
         picker.target = context.coordinator
@@ -59,8 +62,21 @@ struct TimeOfDayPicker: NSViewRepresentable {
 }
 
 /// An NSDatePicker that stops editing on Enter, Return or Esc, and when the person clicks anywhere else in its window.
+/// It shows its box only while it is being edited.
 final class FinishingDatePicker: NSDatePicker {
     private var clickMonitor: Any?
+
+    override func becomeFirstResponder() -> Bool {
+        let became = super.becomeFirstResponder()
+        if became { isBezeled = true }
+        return became
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        if resigned { isBezeled = false }
+        return resigned
+    }
 
     override func keyDown(with event: NSEvent) {
         switch event.keyCode {
