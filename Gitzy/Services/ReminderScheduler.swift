@@ -130,7 +130,7 @@ final class ReminderScheduler {
                 title: message.title,
                 body: message.body,
                 group: Self.notificationID,
-                playSound: config.playsSound
+                sound: config.playsSound ? config.soundTheme : nil
             )
             UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Self.lastSentKey)
         }

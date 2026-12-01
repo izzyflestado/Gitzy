@@ -59,15 +59,16 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     /// Shows a notification now. A notification Gitzy showed earlier with the same `group` is taken away first, so they
     /// never pile up. Each one gets its own identifier: macOS treats a repeated identifier as an update of the one
     /// on screen and then shows no banner, only the sound.
+    /// `sound` is the theme to play, or nil for a silent notification.
     /// Does nothing when macOS has not allowed notifications.
-    func send(title: String, body: String, group: String, playSound: Bool = true) async {
+    func send(title: String, body: String, group: String, sound: ReminderSoundTheme? = .standard) async {
         await refreshPermission()
         guard permission == .allowed else { return }
         await removeDelivered(inGroup: group)
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        if playSound { content.sound = Self.sound() }
+        if let sound { content.sound = sound.notificationSound() }
         let request = UNNotificationRequest(identifier: "\(group).\(UUID().uuidString)", content: content, trigger: nil)
         try? await center.add(request)
     }
@@ -77,14 +78,6 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         let delivered = await center.deliveredNotifications()
         let ids = delivered.map(\.request.identifier).filter { $0.hasPrefix(group + ".") }
         center.removeDeliveredNotifications(withIdentifiers: ids)
-    }
-
-    /// The custom reminder sound when one is installed (see ReminderSound), and macOS's default sound otherwise.
-    private static func sound() -> UNNotificationSound {
-        if let file = ReminderSound.customFileName(in: ReminderSound.searchFolders()) {
-            return UNNotificationSound(named: UNNotificationSoundName(rawValue: file))
-        }
-        return .default
     }
 
     // MARK: UNUserNotificationCenterDelegate

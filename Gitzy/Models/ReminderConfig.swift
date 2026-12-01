@@ -32,6 +32,8 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
     var followUpMinutes = 60
     /// Play a sound with each reminder.
     var playsSound = true
+    /// Which sound plays with each reminder, when `playsSound` is on.
+    var soundTheme = ReminderSoundTheme.standard
 
     /// The first reminder comes this many minutes before the usual time of your last contribution.
     /// Last commit at 10 PM yesterday means a reminder at 9:30 PM today.
@@ -51,6 +53,8 @@ nonisolated struct ReminderConfig: Equatable, Sendable, Codable {
         setTimeSecondsIntoDay = try values.decodeIfPresent(Int.self, forKey: .setTimeSecondsIntoDay) ?? defaults.setTimeSecondsIntoDay
         followUpMinutes = try values.decodeIfPresent(Int.self, forKey: .followUpMinutes) ?? defaults.followUpMinutes
         playsSound = try values.decodeIfPresent(Bool.self, forKey: .playsSound) ?? defaults.playsSound
+        // A theme that no longer exists (or a damaged value) falls back to the default one.
+        soundTheme = (try? values.decodeIfPresent(ReminderSoundTheme.self, forKey: .soundTheme)) ?? defaults.soundTheme
     }
 
     static let followUpOptions = [30, 45, 60, 90, 120]

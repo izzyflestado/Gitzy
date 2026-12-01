@@ -10,6 +10,8 @@ struct RemindersSettingsSection: View {
     /// How many test reminders were sent. Each press shows the next kind of message.
     @State private var testCount = 0
     @State private var testLabel: String?
+    /// The sound being previewed, kept so a new preview can stop it.
+    @State private var previewSound: NSSound?
     private var config: ReminderConfig { settings.reminderConfig }
 
     var body: some View {
@@ -41,6 +43,21 @@ struct RemindersSettingsSection: View {
                     }
                 }
                 Toggle("Play a sound", isOn: binding(\.playsSound))
+                if config.playsSound {
+                    HStack {
+                        Picker("Sound theme", selection: soundThemeBinding) {
+                            ForEach(ReminderSoundTheme.allCases) { theme in
+                                Text(theme.title).tag(theme)
+                            }
+                        }
+                        Button {
+                            preview(config.soundTheme)
+                        } label: {
+                            Image(systemName: "play.fill")
+                        }
+                        .help("Play this sound")
+                    }
+                }
                 HStack {
                     Button("Send a test reminder") { sendTest() }
                     if let testLabel {
@@ -67,6 +84,17 @@ struct RemindersSettingsSection: View {
         )
     }
 
+    /// Picking a theme plays it once, so you hear it without sending a test reminder.
+    private var soundThemeBinding: Binding<ReminderSoundTheme> {
+        Binding(
+            get: { config.soundTheme },
+            set: { theme in
+                settings.updateReminders { $0.soundTheme = theme }
+                preview(theme)
+            }
+        )
+    }
+
     private func binding<Value>(_ keyPath: WritableKeyPath<ReminderConfig, Value>) -> Binding<Value> {
         Binding(
             get: { config[keyPath: keyPath] },
@@ -75,6 +103,12 @@ struct RemindersSettingsSection: View {
     }
 
     // MARK: Actions
+
+    private func preview(_ theme: ReminderSoundTheme) {
+        previewSound?.stop()
+        previewSound = theme.url().flatMap { NSSound(contentsOf: $0, byReference: true) }
+        previewSound?.play()
+    }
 
     /// Each press sends the next kind of message: first, follow-up and last chance, each once with nothing pushed and
     /// once with unpushed commits. With no streak yet, a sample 7-day streak is used so the streak messages show too.
@@ -98,7 +132,7 @@ struct RemindersSettingsSection: View {
                 title: message.title,
                 body: message.body,
                 group: ReminderScheduler.notificationID + "-test",
-                playSound: config.playsSound
+                sound: config.playsSound ? config.soundTheme : nil
             )
             testLabel = notifications.permission == .allowed ? name + (unpushed ? ", unpushed commits" : "") : nil
         }
