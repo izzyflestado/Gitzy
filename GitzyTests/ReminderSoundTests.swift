@@ -12,6 +12,21 @@ struct ReminderSoundTests {
         }
     }
 
+    @Test func installCopiesEverySoundAndRemovesOldOnes() throws {
+        let folder = try TempFolder()
+        let stale = folder.root.appendingPathComponent("GitzyNotif-Old.caf")
+        let other = folder.root.appendingPathComponent("Someone Else.caf")
+        try Data().write(to: stale)
+        try Data().write(to: other)
+        ReminderSoundTheme.installBundledSounds(from: .main, to: folder.root)
+        let names = Set(try FileManager.default.contentsOfDirectory(atPath: folder.root.path))
+        for theme in ReminderSoundTheme.allCases {
+            #expect(names.contains(theme.fileName), "missing \(theme.fileName)")
+        }
+        #expect(!names.contains("GitzyNotif-Old.caf"))
+        #expect(names.contains("Someone Else.caf"))
+    }
+
     @Test func fileNamesFollowTheNamingRule() {
         #expect(ReminderSoundTheme.standard.fileName == "GitzyNotif-Default.caf")
         #expect(ReminderSoundTheme.lowTech.fileName == "GitzyNotif-LowTech.caf")

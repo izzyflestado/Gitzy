@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
+        // macOS only plays notification sounds it finds in ~/Library/Sounds, not ones inside Gitzy.
+        ReminderSoundTheme.installBundledSounds()
 
         let settings = AppSettings()
         let projects = ProjectStore(settings: settings)
