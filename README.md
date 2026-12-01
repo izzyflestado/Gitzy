@@ -52,17 +52,13 @@ Grab the latest [Gitzy.dmg](https://github.com/izzyflestado/Gitzy/releases/downl
   Hover it for today's numbers
 
 **Streak reminders**
-A macOS notification (banner and Notification Center, with a sound) when today's square on your graph is still empty. Off until you turn it on in Settings, under Streak reminders.
-- The first reminder comes a bit before the time you usually make your last commit of the day. Last commit at 10 PM yesterday, reminder around 9:30 PM today. Gitzy learns that time from the commits on this Mac. Until it has seen some, the first reminder comes at noon
-- More reminders follow every hour until the square is lit or the day ends, and they get more urgent. The last one is the loudest
-- The messages change every time, and they mention your streak and how long is left today
-- Committed but didn't push? You get a message about that instead
-- Right before each reminder Gitzy asks GitHub again. If the square is lit, nothing is sent, and the rest of the day's reminders are cancelled
-- Uses this Mac's time zone, and a reminder never comes before 10 AM
-- In Settings you pick what the first reminder is based on: a time you set, your commit habits (the default), or both (a reminder at each time). You can also change how often they repeat (every 30 min to 2 hr) and the sound. There is a button to send a test reminder. Each press shows the next kind of message, so you can read them all
-- Reminders only come while Gitzy is running. Turn on "Open Gitzy when I log in" in Settings to keep it running
-**Reminder sounds**
-Reminders play the Default sound. In Settings, turn on "Play a sound" and pick a sound theme under it: Default, Arcade, Minima, Phantom, Retro or Wave. The play button next to the menu previews the sound. The sounds are `.caf` files in `Gitzy/Sounds`, named `GitzyNotif-<Name>.caf`
+A macOS notification when today's square on your graph is still empty. Turn it on in Settings, under Streak reminders.
+- The first reminder comes about 30 min before your usual last commit of the day (noon until Gitzy learns it), or at a time you set
+- More follow until the square is lit, each a bit more urgent. None before 10 AM
+- They mention your streak, and unpushed commits if you have any
+- Pick a sound: Default, Arcade, Minima, Phantom, Retro or Wave
+- Gitzy has to be running. Turn on "Open Gitzy when I log in" in Settings
+
 **Shortcuts**
 
 They work in every app. Change them in Settings.
