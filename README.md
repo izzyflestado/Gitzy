@@ -134,6 +134,7 @@ They work in every app. Change them in Settings.
 45. [x] Sounds: rename Muted to Phantom and Low Tech to Minima
 46. [x] Docs: simplify the streak reminders section
 47. [x] Release: v1.1.0
+48. [ ] Docs: the download link always points to the latest release
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
