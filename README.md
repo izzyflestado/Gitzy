@@ -20,6 +20,8 @@ Needs macOS 26 or newer. Built with Xcode 27.1.
 ## Download
 Grab the latest [Gitzy.dmg](https://github.com/izzyflestado/Gitzy/releases/latest/download/Gitzy.dmg) from the [Releases page](https://github.com/izzyflestado/Gitzy/releases).
 
+Drag Gitzy to Applications. On first launch, click "Open Anyway" in System Settings, under Privacy & Security.
+
 ## Setup
 
 1. Open the project in Xcode and run it. No Apple Developer account needed. Want your own signing? See `Local.xcconfig.example`.
