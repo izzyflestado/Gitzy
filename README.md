@@ -134,7 +134,7 @@ They work in every app. Change them in Settings.
 38. [x] Settings: the hour and minute menus open a short scrolling list (2 above and 2 below the current one)
 39. [x] Settings: the reminder time is typed with the keyboard again (no menus, no scrolling list)
 40. [x] Settings: the reminder time highlights on hover like the other rows
-41. [ ] Sounds: bundle the six GarageBand reminder sounds as .caf files (Default, Arcade, Low Tech, Muted, Retro, Wave)
+41. [x] Sounds: bundle the six GarageBand reminder sounds as .caf files (Default, Arcade, Low Tech, Muted, Retro, Wave)
 42. [ ] Settings: pick a sound theme under "Play a sound" (only shown while it is on), with a preview button
 43. [ ] Docs: replace the custom sound steps with the sound themes
 ## Limitations
