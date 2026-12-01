@@ -18,7 +18,7 @@ Needs macOS 26 or newer. Built with Xcode 27.1.
 </p>
 
 ## Download
-Grab the latest [Gitzy.dmg](https://github.com/izzyflestado/Gitzy/releases/download/V1.0.0/Gitzy.dmg) from the [Releases page](https://github.com/izzyflestado/Gitzy/releases).
+Grab the latest [Gitzy.dmg](https://github.com/izzyflestado/Gitzy/releases/latest/download/Gitzy.dmg) from the [Releases page](https://github.com/izzyflestado/Gitzy/releases).
 
 ## Setup
 
