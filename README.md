@@ -134,6 +134,7 @@ They work in every app. Change them in Settings.
 41. [x] Sounds: bundle the six GarageBand reminder sounds as .caf files (Default, Arcade, Low Tech, Muted, Retro, Wave)
 42. [x] Settings: pick a sound theme under "Play a sound" (only shown while it is on), with a preview button
 43. [x] Docs: replace the custom sound steps with the sound themes
+44. [ ] Fix: reminders play the chosen sound (Gitzy copies its sounds to ~/Library/Sounds at launch, where macOS can find them)
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
