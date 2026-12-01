@@ -136,6 +136,7 @@ They work in every app. Change them in Settings.
 43. [x] Docs: replace the custom sound steps with the sound themes
 44. [x] Fix: reminders play the chosen sound (Gitzy copies its sounds to ~/Library/Sounds at launch, where macOS can find them)
 45. [x] Sounds: rename Muted to Phantom and Low Tech to Minima
+46. [ ] Docs: simplify the streak reminders section
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
