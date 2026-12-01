@@ -29,8 +29,15 @@ struct ReminderSoundTests {
 
     @Test func fileNamesFollowTheNamingRule() {
         #expect(ReminderSoundTheme.standard.fileName == "GitzyNotif-Default.caf")
-        #expect(ReminderSoundTheme.lowTech.fileName == "GitzyNotif-LowTech.caf")
-        #expect(ReminderSoundTheme.lowTech.title == "Low Tech")
+        #expect(ReminderSoundTheme.minima.fileName == "GitzyNotif-Minima.caf")
+        #expect(ReminderSoundTheme.phantom.title == "Phantom")
+    }
+
+    @Test func oldThemeNamesLoadAsTheRenamedOnes() throws {
+        let muted = try JSONDecoder().decode(ReminderConfig.self, from: Data(#"{"soundTheme":"Muted"}"#.utf8))
+        let lowTech = try JSONDecoder().decode(ReminderConfig.self, from: Data(#"{"soundTheme":"LowTech"}"#.utf8))
+        #expect(muted.soundTheme == .phantom)
+        #expect(lowTech.soundTheme == .minima)
     }
 
     @Test func defaultThemeIsTheDefault() {

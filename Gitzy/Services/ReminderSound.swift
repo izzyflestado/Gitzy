@@ -6,19 +6,25 @@ import UserNotifications
 nonisolated enum ReminderSoundTheme: String, CaseIterable, Identifiable, Codable, Sendable {
     case standard = "Default"
     case arcade = "Arcade"
-    case lowTech = "LowTech"
-    case muted = "Muted"
+    case minima = "Minima"
+    case phantom = "Phantom"
     case retro = "Retro"
     case wave = "Wave"
 
     var id: String { rawValue }
 
     /// The name shown in Settings.
-    var title: String {
-        switch self {
-        case .lowTech: return "Low Tech"
-        default: return rawValue
+    var title: String { rawValue }
+
+    /// Names saved by older versions, before themes were renamed.
+    private static let renamed = ["Muted": ReminderSoundTheme.phantom, "LowTech": .minima]
+
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let theme = ReminderSoundTheme(rawValue: raw) ?? Self.renamed[raw] else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Unknown sound theme \(raw)"))
         }
+        self = theme
     }
 
     /// The file name inside the app, like "GitzyNotif-Arcade.caf".

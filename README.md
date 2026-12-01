@@ -62,7 +62,7 @@ A macOS notification (banner and Notification Center, with a sound) when today's
 - In Settings you pick what the first reminder is based on: a time you set, your commit habits (the default), or both (a reminder at each time). You can also change how often they repeat (every 30 min to 2 hr) and the sound. There is a button to send a test reminder. Each press shows the next kind of message, so you can read them all
 - Reminders only come while Gitzy is running. Turn on "Open Gitzy when I log in" in Settings to keep it running
 **Reminder sounds**
-Reminders play the Default sound. In Settings, turn on "Play a sound" and pick a sound theme under it: Default, Arcade, Low Tech, Muted, Retro or Wave. The play button next to the menu previews the sound. The sounds are `.caf` files in `Gitzy/Sounds`, named `GitzyNotif-<Name>.caf`
+Reminders play the Default sound. In Settings, turn on "Play a sound" and pick a sound theme under it: Default, Arcade, Minima, Phantom, Retro or Wave. The play button next to the menu previews the sound. The sounds are `.caf` files in `Gitzy/Sounds`, named `GitzyNotif-<Name>.caf`
 **Shortcuts**
 
 They work in every app. Change them in Settings.
