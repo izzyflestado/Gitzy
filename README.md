@@ -137,6 +137,7 @@ They work in every app. Change them in Settings.
 46. [x] Docs: simplify the streak reminders section
 47. [x] Release: v1.1.0
 48. [x] Docs: the download link always points to the latest release
+49. [ ] Menu bar: use the white G logo as the menu bar icon
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
