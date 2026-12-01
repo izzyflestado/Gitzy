@@ -16,7 +16,11 @@ final class MenuBarController: NSObject {
         super.init()
 
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: "Gitzy")
+            let icon = NSImage(named: "MenuBarIcon")
+            icon?.isTemplate = true
+            icon?.size = NSSize(width: 18, height: 18)
+            icon?.accessibilityDescription = "Gitzy"
+            button.image = icon
             button.target = self
             button.action = #selector(togglePopover)
         }
