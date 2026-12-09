@@ -146,6 +146,7 @@ They work in every app. Change them in Settings.
 50. [x] Widget tab: Return shows or hides the widget
 51. [x] Fix: the widget follows switches between VS Code or Kiro windows (through Accessibility)
 52. [x] Build: sign with your own team through Local.xcconfig, so permissions survive rebuilds
+53. [x] Release: v1.1.1
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
