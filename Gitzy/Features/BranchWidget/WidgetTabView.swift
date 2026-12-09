@@ -37,6 +37,8 @@ struct WidgetTabView: View {
                 .frame(width: 150)
         }
         .buttonStyle(.borderedProminent)
+        // Return toggles the widget while this tab is open.
+        .keyboardShortcut(.return, modifiers: [])
         .tint(widget.isVisible ? Color.accentColor : Color.gray)
         .controlSize(.large)
         .frame(maxWidth: .infinity)
