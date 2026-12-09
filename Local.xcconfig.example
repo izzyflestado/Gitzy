@@ -4,7 +4,7 @@
 // To use it:
 //   1. Copy this file to Local.xcconfig (that name is git-ignored, so your Team ID stays private).
 //   2. Fill in the values below.
-//   3. In Xcode: Project > Info > Configurations, set Local.xcconfig as the base for Debug and Release.
+//   3. Nothing else: Signing.xcconfig (the project's base configuration) includes Local.xcconfig when it exists.
 
 // DEVELOPMENT_TEAM = XXXXXXXXXX
 // CODE_SIGN_STYLE = Automatic

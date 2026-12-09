@@ -1,0 +1,4 @@
+// Base build settings for the Gitzy project (Debug and Release).
+// Pulls in Local.xcconfig when it exists, so a developer can sign with their own team without committing the Team ID.
+// Without Local.xcconfig the app is signed ad hoc ("Sign to Run Locally"). See Local.xcconfig.example.
+#include? "Local.xcconfig"

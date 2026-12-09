@@ -23,6 +23,7 @@
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* Gitzy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Gitzy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		43C711C7308E3DC1006ACF27 /* GitzyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GitzyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		43C711D0308E3DC1006ACF27 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -58,6 +59,7 @@
 			children = (
 				000000000000000000000010 /* Gitzy */,
 				43C711C8308E3DC1006ACF27 /* GitzyTests */,
+				43C711D0308E3DC1006ACF27 /* Signing.xcconfig */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -195,6 +197,7 @@
 /* Begin XCBuildConfiguration section */
 		000000000000000011000000 /* Debug configuration for PBXProject "Gitzy" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 43C711D0308E3DC1006ACF27 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -265,6 +268,7 @@
 		};
 		000000000000000012000000 /* Release configuration for PBXProject "Gitzy" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 43C711D0308E3DC1006ACF27 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
