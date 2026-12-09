@@ -2,8 +2,10 @@
 # Builds Gitzy in Release and packs it into Gitzy.dmg.
 # Run it from the project root (the folder with Gitzy.xcodeproj):   ./make-dmg.sh
 #
-# No Apple Developer account needed. The app is signed "ad hoc" (CODE_SIGN_IDENTITY=-),
-# which is what "Sign to Run Locally" does. It is NOT notarized, so on other Macs the first
+# No Apple Developer account needed. Without Local.xcconfig the app is signed "ad hoc"
+# (CODE_SIGN_IDENTITY=-), which is what "Sign to Run Locally" does. With Local.xcconfig (see
+# Local.xcconfig.example) it is signed with your team, so macOS keeps permissions such as
+# Accessibility across new builds. Either way it is NOT notarized, so on other Macs the first
 # launch needs "Open Anyway" (see the README).
 set -euo pipefail
 
@@ -14,14 +16,19 @@ SCHEME="Gitzy"
 cd "$(dirname "$0")"
 rm -rf build dist "$APP_NAME.dmg"
 
-echo "Building (Release)..."
+if [ -f Local.xcconfig ]; then
+    echo "Building (Release, signed with the team in Local.xcconfig)..."
+    SIGNING=(-allowProvisioningUpdates)
+else
+    echo "Building (Release, ad hoc)..."
+    SIGNING=(CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM="")
+fi
 xcodebuild \
     -project "$PROJECT" \
     -scheme "$SCHEME" \
     -configuration Release \
     -derivedDataPath build \
-    CODE_SIGN_IDENTITY="-" \
-    DEVELOPMENT_TEAM="" \
+    "${SIGNING[@]}" \
     build
 
 APP="build/Build/Products/Release/$APP_NAME.app"
