@@ -50,7 +50,10 @@ Drag Gitzy to Applications. On first launch, click "Open Anyway" in System Setti
 
 **GitHub tab**
 - Your @username, streak and the 12 month graph
-- Recent activity under the graph: commits, pull requests, issues, reviews, new repos. Shows 5, scrolls, has Load more. Click one to open it
+- Recent activity under the graph. Pick GitHub or Local at the right of the heading:
+  - GitHub: commits, pull requests, issues, reviews, new repos. A day with a single commit shows its message. Click one to open it
+  - Local: every commit on this Mac in your saved projects from the last 30 days, pushed or not, one row each with its message. Today's show the exact time
+  - Shows 5, scrolls, has Load more
 - A dot on your picture:
   - grey: nothing today
   - orange: commits on this Mac but not on your graph yet (maybe didn't push)
@@ -87,7 +90,8 @@ They work in every app. Change them in Settings.
 
 - It only talks to `api.github.com` (with your token) and GitHub's profile picture server (never with the token)
 - The token is one file, `~/Library/Application Support/Gitzy/github-token`. Only your user can read it. It's never logged
-- Recent activity asks for the same public info as your profile page. No commit messages, no code
+- Recent activity asks for the same info as your profile page. For a day with a single commit it also asks for your commit titles in that repo. No code, no file names
+- Local recent activity reads this Mac's git logs in your saved projects. Nothing is saved
 - Git stuff is read straight from the files. No git process, nothing is written to your repos
 - App-Based Widget Visibility only looks at which windows are on screen and where. No titles, no contents, no screen recording permission
 - With Accessibility allowed, the widget reads the title and open file path of the focused VS Code or Kiro window, only to match it to your saved projects. Nothing is clicked, typed or saved
@@ -150,6 +154,8 @@ They work in every app. Change them in Settings.
 53. [x] Release: v1.1.1
 54. [x] Projects: with "Show the existing window", pressing again while that window is in front opens a new one
 55. [x] Release: v1.1.2
+56. [x] Fix: the "current project" shortcuts follow switches between VS Code or Kiro windows (through Accessibility)
+57. [x] Release: v1.1.3
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
