@@ -50,4 +50,28 @@ nonisolated struct EditorDetectionTests {
         #expect(CodeEditor(bundleID: "com.apple.Terminal") == nil)
         #expect(CodeEditor(bundleID: "") == nil)
     }
+
+    // MARK: Window titles
+
+    private let projects = ["/Users/me/Gitzy", "/Users/me/Personal Website"]
+
+    @Test func titleWithFileAndFolder() {
+        #expect(VSCodeDetector.project(inTitle: "main.swift — Gitzy", projects: projects) == "/Users/me/Gitzy")
+    }
+
+    @Test func titleWithSpacesInFolderName() {
+        #expect(VSCodeDetector.project(inTitle: "index.html — Personal Website — Kiro", projects: projects) == "/Users/me/Personal Website")
+    }
+
+    @Test func titleWithPlainHyphen() {
+        #expect(VSCodeDetector.project(inTitle: "README.md - Gitzy - Visual Studio Code", projects: projects) == "/Users/me/Gitzy")
+    }
+
+    @Test func titleWithUnsavedFolderGivesNothing() {
+        #expect(VSCodeDetector.project(inTitle: "a.txt — Other", projects: projects) == nil)
+    }
+
+    @Test func twoProjectsWithTheSameNameGiveNothing() {
+        #expect(VSCodeDetector.project(inTitle: "Gitzy", projects: ["/a/Gitzy", "/b/Gitzy"]) == nil)
+    }
 }

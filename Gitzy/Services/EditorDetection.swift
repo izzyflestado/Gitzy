@@ -121,4 +121,28 @@ nonisolated enum VSCodeDetector {
         guard let url = URL(string: text), url.isFileURL else { return nil }
         return url.path
     }
+
+    // MARK: Window titles
+
+    /// The saved project named in a window title. VS Code and Kiro put the folder's name in the title by default,
+    /// for example "main.swift — Gitzy" or "Gitzy — Kiro". Each part between separators is compared with each
+    /// project folder's name. Nil when no project matches, or when two projects with the same name both match.
+    static func project(inTitle title: String, projects: [String]) -> String? {
+        let parts = title
+            .components(separatedBy: " — ")
+            .flatMap { $0.components(separatedBy: " - ") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        // The folder name comes after the file name, so read from the right.
+        for part in parts.reversed() where !part.isEmpty {
+            let matches = projects.filter { folderName(of: $0) == part }
+            if matches.count == 1 { return matches[0] }
+            if matches.count > 1 { return nil }
+        }
+        return nil
+    }
+
+    private static func folderName(of path: String) -> String {
+        let name = (path as NSString).lastPathComponent
+        return name.hasSuffix(".code-workspace") ? String(name.dropLast(".code-workspace".count)) : name
+    }
 }

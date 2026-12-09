@@ -4,7 +4,8 @@ import SwiftUI
 /// Owns the branch widget panel and decides what it shows.
 ///
 /// Which project: when Xcode, VS Code or Kiro comes to the front, ask it which project is open and match the answer
-/// against the saved projects. Only saved projects are ever shown.
+/// against the saved projects. Only saved projects are ever shown. Inside VS Code and Kiro, switching windows is
+/// followed through the Accessibility API (FocusedWindowObserver), since no app activation happens then.
 /// Which branch: read from the project's HEAD file, and kept current by watching the Git directory.
 /// Nothing here polls, with one exception: the optional app rules (AppVisibilityMonitor, "Widget by app" in Settings)
 /// read the list of on-screen windows twice a second, and only while they are switched on and have at least one app.
@@ -38,9 +39,12 @@ final class BranchWidgetController {
     @ObservationIgnored private var activeProjectPath: String?
     @ObservationIgnored private var watcher: GitHeadWatcher?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
-    /// Watch VS Code's and Kiro's storage.json. They rewrite it when a different window comes to the front, which
-    /// is the only sign of a switch between two windows of the same editor (no app activation happens then).
-    @ObservationIgnored private var storageWatchers: [FileChangeWatcher] = []
+    /// Follows the focused window inside VS Code or Kiro. Switching between two windows of the same editor does not
+    /// activate an app, so this is the only sign of it. Needs the Accessibility permission.
+    @ObservationIgnored private var windowObserver: FocusedWindowObserver?
+    /// The process of the editor in front, for the window observer and for asking which window is focused.
+    @ObservationIgnored private var editorPID: pid_t?
+    @ObservationIgnored private var askedForAccessibility = false
     /// The app rules (Settings, "Widget by app"). They can only hide a widget that the person has switched on.
     let appVisibility = AppVisibilityMonitor()
     /// Whether the panel is in front right now. The person's switch (`isVisible`) and the app rules both have a say.
@@ -51,13 +55,14 @@ final class BranchWidgetController {
         self.projects = projects
         panel.contentView = hostingView
 
-        if let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier {
+        if let app = NSWorkspace.shared.frontmostApplication, let id = app.bundleIdentifier {
             lastEditor = CodeEditor(bundleID: id)
+            if lastEditor != nil { editorPID = app.processIdentifier }
         }
         // When the saved project list changes (added, removed, loaded at launch), match again.
         projects.onProjectsChanged = { [weak self] in self?.matchLastDetection() }
         startObserving()
-        startWatchingStorage()
+        windowObserver = FocusedWindowObserver { [weak self] in self?.editorWindowChanged() }
         // Whenever the app rules change their mind, the panel is shown or taken away.
         appVisibility.attach { [weak self] in self?.applyVisibility() }
     }
@@ -179,8 +184,9 @@ final class BranchWidgetController {
             ) { [weak self] note in
                 let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
                 let bundleID = app?.bundleIdentifier
+                let pid = app?.processIdentifier
                 guard let self else { return }
-                Task { @MainActor in self.appBecameFrontmost(bundleID: bundleID) }
+                Task { @MainActor in self.appBecameFrontmost(bundleID: bundleID, pid: pid) }
             }
         )
         observers.append(
@@ -195,28 +201,17 @@ final class BranchWidgetController {
         )
     }
 
-    private func startWatchingStorage() {
-        let editors: [(CodeEditor, String)] = [(.vscode, "Code"), (.kiro, "Kiro")]
-        storageWatchers = editors.map { editor, folder in
-            FileChangeWatcher(path: VSCodeDetector.storageFile(appSupportFolder: folder).path) { [weak self] in
-                guard let self else { return }
-                Task { @MainActor in self.storageChanged(for: editor) }
-            }
-        }
-    }
-
-    private func storageChanged(for editor: CodeEditor) {
-        // The editor writes this file in the background too, so only react while it is the editor in front.
-        guard isVisible, lastEditor == editor,
-              NSWorkspace.shared.frontmostApplication?.bundleIdentifier.flatMap(CodeEditor.init(bundleID:)) == editor
-        else { return }
-        detect(using: editor)
-    }
-
-    private func appBecameFrontmost(bundleID: String?) {
+    private func appBecameFrontmost(bundleID: String?, pid: pid_t?) {
         guard let bundleID, let editor = CodeEditor(bundleID: bundleID) else { return }
         lastEditor = editor
+        editorPID = pid
         if isVisible { detect(using: editor) }   // nothing is asked while the widget is hidden
+    }
+
+    /// A different window of the editor in front got focus, or its title changed (another folder opened in it).
+    private func editorWindowChanged() {
+        guard isVisible, let editor = lastEditor, editor != .xcode else { return }
+        detect(using: editor)
     }
 
     private func screenChanged() {
@@ -230,14 +225,45 @@ final class BranchWidgetController {
         let token = detectionToken
         switch editor {
         case .xcode:
+            windowObserver?.stop()
             handle(XcodeDetector.activeDocument(), from: editor)
         case .vscode, .kiro:
+            let pid = editorPID
+            if let pid { watchWindows(of: pid) } else { windowObserver?.stop() }
+            let saved = projects.rows.map(\.project.path)
             Task {
-                let result = await Task.detached { Self.storedFolder(for: editor) }.value
+                let result = await Task.detached { Self.focusedFolder(pid: pid, projects: saved, for: editor) }.value
                 guard token == detectionToken else { return }
                 handle(result, from: editor)
             }
         }
+    }
+
+    /// Starts following the editor's windows, asking for the Accessibility permission the first time it is missing.
+    private func watchWindows(of pid: pid_t) {
+        if !FocusedWindow.isTrusted, !askedForAccessibility {
+            askedForAccessibility = true
+            FocusedWindow.requestTrust()
+        }
+        windowObserver?.observe(pid: pid)
+    }
+
+    /// The focused window says which project it shows: the open file's path, or else the folder name in its title.
+    /// Without the Accessibility permission (or with no answer) this falls back to the editor's storage.json,
+    /// which only records the last window that lost focus, so it can be one switch behind.
+    private nonisolated static func focusedFolder(pid: pid_t?, projects: [String], for editor: CodeEditor) -> Detection {
+        if let pid, let window = FocusedWindow.info(pid: pid) {
+            if let document = window.documentPath {
+                let path = GitRepositoryService.resolvedPath(of: URL(fileURLWithPath: document))
+                if ProjectMatcher.match(path: path, in: projects) != nil { return .found(path) }
+            }
+            if let title = window.title, let project = VSCodeDetector.project(inTitle: title, projects: projects) {
+                return .found(project)
+            }
+            // The window answered, so storage.json (which may name another window) is not asked.
+            return .unavailable("the focused window is not one of your saved projects.")
+        }
+        return storedFolder(for: editor)
     }
 
     private nonisolated static func storedFolder(for editor: CodeEditor) -> Detection {
