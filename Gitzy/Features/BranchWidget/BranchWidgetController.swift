@@ -38,6 +38,9 @@ final class BranchWidgetController {
     @ObservationIgnored private var activeProjectPath: String?
     @ObservationIgnored private var watcher: GitHeadWatcher?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    /// Watch VS Code's and Kiro's storage.json. They rewrite it when a different window comes to the front, which
+    /// is the only sign of a switch between two windows of the same editor (no app activation happens then).
+    @ObservationIgnored private var storageWatchers: [FileChangeWatcher] = []
     /// The app rules (Settings, "Widget by app"). They can only hide a widget that the person has switched on.
     let appVisibility = AppVisibilityMonitor()
     /// Whether the panel is in front right now. The person's switch (`isVisible`) and the app rules both have a say.
@@ -54,6 +57,7 @@ final class BranchWidgetController {
         // When the saved project list changes (added, removed, loaded at launch), match again.
         projects.onProjectsChanged = { [weak self] in self?.matchLastDetection() }
         startObserving()
+        startWatchingStorage()
         // Whenever the app rules change their mind, the panel is shown or taken away.
         appVisibility.attach { [weak self] in self?.applyVisibility() }
     }
@@ -189,6 +193,24 @@ final class BranchWidgetController {
                 Task { @MainActor in self.screenChanged() }
             }
         )
+    }
+
+    private func startWatchingStorage() {
+        let editors: [(CodeEditor, String)] = [(.vscode, "Code"), (.kiro, "Kiro")]
+        storageWatchers = editors.map { editor, folder in
+            FileChangeWatcher(path: VSCodeDetector.storageFile(appSupportFolder: folder).path) { [weak self] in
+                guard let self else { return }
+                Task { @MainActor in self.storageChanged(for: editor) }
+            }
+        }
+    }
+
+    private func storageChanged(for editor: CodeEditor) {
+        // The editor writes this file in the background too, so only react while it is the editor in front.
+        guard isVisible, lastEditor == editor,
+              NSWorkspace.shared.frontmostApplication?.bundleIdentifier.flatMap(CodeEditor.init(bundleID:)) == editor
+        else { return }
+        detect(using: editor)
     }
 
     private func appBecameFrontmost(bundleID: String?) {
