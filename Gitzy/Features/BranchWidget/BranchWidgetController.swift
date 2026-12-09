@@ -251,7 +251,7 @@ final class BranchWidgetController {
     /// The focused window says which project it shows: the open file's path, or else the folder name in its title.
     /// Without the Accessibility permission (or with no answer) this falls back to the editor's storage.json,
     /// which only records the last window that lost focus, so it can be one switch behind.
-    private nonisolated static func focusedFolder(pid: pid_t?, projects: [String], for editor: CodeEditor) -> Detection {
+    nonisolated static func focusedFolder(pid: pid_t?, projects: [String], for editor: CodeEditor) -> Detection {
         if let pid, let window = FocusedWindow.info(pid: pid) {
             if let document = window.documentPath {
                 let path = GitRepositoryService.resolvedPath(of: URL(fileURLWithPath: document))

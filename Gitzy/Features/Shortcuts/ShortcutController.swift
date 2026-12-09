@@ -242,10 +242,14 @@ final class ShortcutController {
         switch editor {
         case .xcode:
             detection = XcodeDetector.activeDocument()
-        case .vscode:
-            detection = await Task.detached { VSCodeDetector.lastActiveFolder() }.value
-        case .kiro:
-            detection = await Task.detached { VSCodeDetector.lastActiveFolder(appSupportFolder: "Kiro", name: "Kiro") }.value
+        case .vscode, .kiro:
+            // Ask the focused window, like the branch widget does. storage.json only records the window that last lost
+            // focus, so on its own it is one switch behind when the editor has two projects open.
+            var pid: pid_t?
+            if let front = NSWorkspace.shared.frontmostApplication, CodeEditor(bundleID: front.bundleIdentifier ?? "") == editor {
+                pid = front.processIdentifier
+            }
+            detection = await Task.detached { BranchWidgetController.focusedFolder(pid: pid, projects: saved, for: editor) }.value
         }
 
         switch detection {
