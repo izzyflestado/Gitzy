@@ -25,9 +25,11 @@ Drag Gitzy to Applications. On first launch, click "Open Anyway" in System Setti
 ## Setup
 
 1. Open the project in Xcode and run it. No Apple Developer account needed. Want your own signing? See `Local.xcconfig.example`.
+   Builds without it are signed ad hoc, so macOS forgets the Accessibility permission after every rebuild. To keep it, sign in to Xcode with your Apple ID (Xcode, Settings, Accounts; a free account works), copy `Local.xcconfig.example` to `Local.xcconfig` and put your Team ID in it. `make-dmg.sh` uses it too.
 2. Make a classic GitHub token with only `read:user` at github.com/settings/tokens.
 3. Click the Gitzy icon in the menu bar, then press Settings (the gear at the bottom). Under GitHub account, paste your token and press Connect.
 4. macOS will ask to let Gitzy control Xcode, VS Code, Finder and Terminal. Say yes. That's how it knows what's open. You can change it in System Settings, Privacy & Security, Automation.
+5. When the widget is on and VS Code or Kiro comes to the front, macOS asks for Accessibility. Allow it in System Settings, Privacy & Security, Accessibility, so the widget follows you when you switch between windows of the same editor. Without it, the widget only updates when you switch apps, and it can be one window behind.
 
 
 ## Features
@@ -40,6 +42,8 @@ Drag Gitzy to Applications. On first launch, click "Open Anyway" in System Setti
 
 **Widget tab**
 - A small floating widget with the branch of the repo open in Xcode, VS Code or Kiro
+- Follows switches between VS Code or Kiro windows (needs Accessibility)
+- Press Return on the Widget tab to show or hide the widget
 - Pick where it sits, its colors and its size
 - App-Based Widget Visibility (in Settings): pick apps that show or hide the widget while they're on screen
 
@@ -85,6 +89,7 @@ They work in every app. Change them in Settings.
 - Recent activity asks for the same public info as your profile page. No commit messages, no code
 - Git stuff is read straight from the files. No git process, nothing is written to your repos
 - App-Based Widget Visibility only looks at which windows are on screen and where. No titles, no contents, no screen recording permission
+- With Accessibility allowed, the widget reads the title and open file path of the focused VS Code or Kiro window, only to match it to your saved projects. Nothing is clicked, typed or saved
 - The dot reads this Mac's git logs for today's commits, only in projects that have a GitHub remote
 - Streak reminders read this Mac's git logs for the time of your commits (not the messages) to learn your usual time. Nothing is saved except your reminder settings and which reminders were already sent today. Nothing leaves your Mac
 
@@ -138,6 +143,9 @@ They work in every app. Change them in Settings.
 47. [x] Release: v1.1.0
 48. [x] Docs: the download link always points to the latest release
 49. [x] Menu bar: use the white G logo as the menu bar icon
+50. [x] Widget tab: Return shows or hides the widget
+51. [x] Fix: the widget follows switches between VS Code or Kiro windows (through Accessibility)
+52. [x] Build: sign with your own team through Local.xcconfig, so permissions survive rebuilds
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
@@ -145,4 +153,6 @@ They work in every app. Change them in Settings.
 - **Reminders need Gitzy running.** macOS can't show them when Gitzy is quit, and they are not sent while your Mac sleeps (after waking you get the latest one that was due)
 - **Your usual time comes from this Mac.** GitHub's graph only has days, not times, so commits made on another computer are not part of it until you pull them here
 - **Only Xcode, VS Code and Kiro.** The widget and the "current project" shortcuts can't see other editors
+- **Switching between two Xcode windows isn't followed.** The widget updates when Xcode comes to the front, not when you move between its windows
+- **VS Code and Kiro windows are matched by the open file or the folder name in the title.** If you changed `window.title` so it hides the folder name and no file is open, or two saved projects share a folder name, the widget can't tell which project it is
 
