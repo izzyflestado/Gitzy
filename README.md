@@ -39,6 +39,7 @@ Drag Gitzy to Applications. On first launch, click "Open Anyway" in System Setti
 - Shows the branch of each project
 - Sort by custom (drag them), name, recently added or last commit
 - Each row opens the project in Finder, Terminal, your IDE or its GitHub page
+- Finder and Terminal can open a new window each time, or show the window that is already open. Press again while that window is in front and it opens a new one
 
 **Widget tab**
 - A small floating widget with the branch of the repo open in Xcode, VS Code or Kiro
@@ -147,6 +148,8 @@ They work in every app. Change them in Settings.
 51. [x] Fix: the widget follows switches between VS Code or Kiro windows (through Accessibility)
 52. [x] Build: sign with your own team through Local.xcconfig, so permissions survive rebuilds
 53. [x] Release: v1.1.1
+54. [x] Projects: with "Show the existing window", pressing again while that window is in front opens a new one
+55. [x] Release: v1.1.2
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push

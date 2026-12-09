@@ -66,8 +66,12 @@ enum FinderWindows {
         if mode == .existingWindow {
             switch existingWindow(showing: folder) {
             case .found(let id):
-                // The window exists, so a second one is never opened from here. If it cannot be raised above the
-                // others, Finder is brought forward and the note says what went wrong.
+                // That window is already the active, top one: asking again means a second window is wanted.
+                if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleID, topWindowID() == id {
+                    lookupNote = "The window showing “\(folder.lastPathComponent)” was already in front."
+                    break
+                }
+                // If it cannot be raised above the others, Finder is brought forward and the note says what went wrong.
                 if let problem = show(windowID: id) {
                     _ = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first?.activate()
                     record("Found the window already showing “\(folder.lastPathComponent)” but could not raise it (\(problem)). Finder was brought forward, and no second window was opened.")
@@ -197,6 +201,19 @@ enum FinderWindows {
     }
 
     // MARK: Showing
+
+    /// The id of Finder's front window, if it has one.
+    private static func topWindowID() -> Int? {
+        let source = """
+        tell application id "\(bundleID)"
+            with timeout of 3 seconds
+                return (id of Finder window 1) as text
+            end timeout
+        end tell
+        """
+        guard case .value(let text) = AppleScriptRunner.run(source, appName: "Finder") else { return nil }
+        return Int(text)
+    }
 
     /// Raises the window above Finder's others and brings Finder forward. Nil when that worked, otherwise what went wrong.
     private static func show(windowID: Int) -> String? {
@@ -342,6 +359,12 @@ enum TerminalWindows {
             return .openNormally(reason: nil)
         }
 
+        // That window is already the active, top one: asking again means a second window is wanted.
+        if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleID, topWindowID() == tab.windowID {
+            record("The window working in “\(folder.lastPathComponent)” was already in front. Opened a new window.")
+            return .openNormally(reason: nil)
+        }
+
         let outcome = show(tab)
         switch outcome {
         case .done:
@@ -370,6 +393,19 @@ enum TerminalWindows {
         let shown = lookup.folders.prefix(3).map { shortPath($0) }.joined(separator: ", ")
         let more = lookup.folders.count > 3 ? " and more" : ""
         return "Terminal has \(tabs), working in \(shown)\(more). None is in “\(folder.lastPathComponent)” or below it."
+    }
+
+    /// The id of Terminal's front window, if it has one.
+    private static func topWindowID() -> Int? {
+        let source = """
+        tell application id "\(bundleID)"
+            with timeout of 3 seconds
+                return (id of window 1) as text
+            end timeout
+        end tell
+        """
+        guard case .value(let text) = AppleScriptRunner.run(source, appName: "Terminal") else { return nil }
+        return Int(text)
     }
 
     private static func show(_ tab: TerminalTabInfo) -> WindowOutcome {
