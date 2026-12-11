@@ -156,6 +156,8 @@ They work in every app. Change them in Settings.
 55. [x] Release: v1.1.2
 56. [x] Fix: the "current project" shortcuts follow switches between VS Code or Kiro windows (through Accessibility)
 57. [x] Release: v1.1.3
+58. [x] Add a remind me later feature
+
 ## Limitations
 
 - **The orange dot can be wrong.** GitHub only counts commits on the default branch (usually `main`) that use an email linked to your GitHub account. A commit on another branch, or with a different email, stays orange even after you push
